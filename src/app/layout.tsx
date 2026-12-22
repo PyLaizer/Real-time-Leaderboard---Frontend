@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import * as React from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppProviders } from "@/providers/app-providers";
 import "./globals.css";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     "Competitive coding quizzes with live Socket.IO leaderboards, periodic rankings, and historical analytics.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
