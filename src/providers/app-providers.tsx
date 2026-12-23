@@ -1,21 +1,26 @@
 "use client";
 
 import * as React from "react";
-import { silentRefreshSession } from "@/lib/api-client";
+import { MotionConfig } from "motion/react";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "./auth-provider";
 import { QueryProvider } from "./query-provider";
 import { SocketProvider } from "./socket-provider";
 import { ThemeProvider } from "./theme-provider";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  React.useEffect(() => {
-    void silentRefreshSession();
-  }, []);
-
   return (
     <ThemeProvider>
-      <QueryProvider>
-        <SocketProvider>{children}</SocketProvider>
-      </QueryProvider>
+      <MotionConfig reducedMotion="user">
+        <QueryProvider>
+          <AuthProvider>
+            <SocketProvider>
+              {children}
+              <Toaster position="bottom-right" richColors closeButton />
+            </SocketProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
