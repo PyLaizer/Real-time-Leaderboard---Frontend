@@ -9,8 +9,14 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="dot-grid-bg flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
-      <React.Suspense fallback={<Skeleton className="h-[380px] w-full max-w-md rounded-xl" />}>
+    <div className="flex min-h-[calc(100vh-8rem)] items-center">
+      <React.Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-6xl px-6 py-12">
+            <Skeleton className="h-[460px] w-full rounded-lg" />
+          </div>
+        }
+      >
         <LoginForm />
       </React.Suspense>
     </div>

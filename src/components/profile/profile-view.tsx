@@ -35,6 +35,8 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError } from "@/lib/api-client";
+import { leaderboardsApi } from "@/lib/api/leaderboards";
+import { reportsApi } from "@/lib/api/reports";
 import { scoresApi } from "@/lib/api/scores";
 import { usersApi } from "@/lib/api/users";
 import {
@@ -42,6 +44,7 @@ import {
   formatDateTime,
   formatDelta,
   formatDurationMs,
+  formatRank,
   formatScore,
   getInitials,
 } from "@/lib/format";
@@ -82,6 +85,18 @@ export function ProfileView() {
   const historyQuery = useQuery({
     queryKey: ["me", "scores", { page, limit: HISTORY_PAGE_SIZE }],
     queryFn: () => scoresApi.getMyHistory({ page, limit: HISTORY_PAGE_SIZE }),
+    enabled: isAuthenticated,
+  });
+
+  const myRankQuery = useQuery({
+    queryKey: ["me", "rank", "global", "all_time"],
+    queryFn: () => leaderboardsApi.getMyRank({ period: "all_time", radius: 1 }),
+    enabled: isAuthenticated,
+  });
+
+  const myStatsQuery = useQuery({
+    queryKey: ["me", "stats"],
+    queryFn: () => reportsApi.getMyStats(),
     enabled: isAuthenticated,
   });
 
@@ -175,9 +190,9 @@ export function ProfileView() {
 
   if (isInitializing || (!isAuthenticated && !activeProfile)) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-80 w-full rounded-xl" />
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-8">
+        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-80 w-full rounded-lg" />
       </div>
     );
   }
@@ -190,40 +205,54 @@ export function ProfileView() {
     ? Math.max(1, Math.ceil(historyQuery.data.total / historyQuery.data.limit))
     : 1;
 
+  const rankSummaryLabel =
+    myRankQuery.data?.ranked && myRankQuery.data.rank !== null
+      ? `Global ${formatRank(myRankQuery.data.rank)}`
+      : "Unranked";
+  const pointsSummaryLabel =
+    myRankQuery.data?.ranked && myRankQuery.data.score !== null
+      ? formatScore(myRankQuery.data.score)
+      : formatScore(myStatsQuery.data?.totalPointsEarned ?? 0);
+  const quizzesCompletedCount = myStatsQuery.data?.quizzesCompleted ?? 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-8"
     >
       {/* Account Summary Header */}
       <Card className="dot-grid-bg border-border bg-card">
-        <CardContent className="flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <Avatar className="size-16 border border-border">
-              <AvatarFallback className="bg-accent font-heading text-xl font-bold text-foreground">
+        <CardContent className="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Avatar className="size-16 shrink-0 border border-border">
+              <AvatarFallback className="bg-accent font-heading text-2xl font-bold text-foreground">
                 {getInitials(activeProfile.displayName, activeProfile.username)}
               </AvatarFallback>
             </Avatar>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight">{activeProfile.displayName}</h1>
+                <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
+                  {activeProfile.displayName}
+                </h1>
                 <Badge
                   variant={activeProfile.role === "ADMIN" ? "default" : "secondary"}
-                  className="font-mono text-[10px] tracking-wider uppercase"
+                  className="rounded-sm font-mono text-[11px] tracking-[0.08em] uppercase"
                 >
                   {activeProfile.role === "ADMIN" && <Shield className="mr-1 size-3" />}
                   {activeProfile.role}
                 </Badge>
               </div>
-              <p className="font-mono text-sm text-muted-foreground">@{activeProfile.username}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <span className="font-mono text-foreground">@{activeProfile.username}</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 text-[13px]">
                   <Mail className="size-3.5" />
                   {activeProfile.email}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono">
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs">
                   <Calendar className="size-3.5" />
                   Joined {formatDate(activeProfile.createdAt)}
                 </span>
@@ -231,14 +260,21 @@ export function ProfileView() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:items-end">
             <Link
               href={`/players/${activeProfile.username}`}
-              className={cn(buttonVariants({ variant: "outline" }), "h-9 gap-1.5 bg-card")}
+              className={cn(buttonVariants({ variant: "outline" }), "h-9 gap-1.5 bg-card px-4")}
             >
               Public Profile
               <ExternalLink className="size-3.5" />
             </Link>
+            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              {myRankQuery.isLoading || myStatsQuery.isLoading
+                ? "Loading standing…"
+                : `${rankSummaryLabel} · ${pointsSummaryLabel} · ${quizzesCompletedCount} ${
+                    quizzesCompletedCount === 1 ? "Quiz" : "Quizzes"
+                  }`}
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -405,128 +441,141 @@ export function ProfileView() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="settings" className="space-y-6">
-          {/* Edit Profile Card */}
-          <Card className="border-border bg-card">
-            <CardHeader>
-              <CardTitle className="text-lg">Edit Profile</CardTitle>
-              <CardDescription>
-                Changes to your display name or handle reflect immediately across all leaderboards.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form
-                onSubmit={handleSubmit((values) => updateMutation.mutate(values))}
-                className="max-w-lg space-y-4"
-                noValidate
-              >
-                {formError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
-                  >
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                    <span>{formError}</span>
+        <TabsContent value="settings">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Edit Profile Card (7 cols) */}
+            <Card className="border-border bg-card lg:col-span-7">
+              <CardHeader className="p-6 pb-2">
+                <CardTitle className="font-heading text-xl">Edit Profile</CardTitle>
+                <CardDescription>
+                  Changes to your display name or handle reflect immediately across all
+                  leaderboards.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-6 pt-4">
+                <form
+                  onSubmit={handleSubmit((values) => updateMutation.mutate(values))}
+                  className="flex flex-col gap-4"
+                  noValidate
+                >
+                  {formError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
+                    >
+                      <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                      <span>{formError}</span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="profile-display-name" className="text-sm font-semibold">
+                      Display name
+                    </Label>
+                    <Input
+                      id="profile-display-name"
+                      type="text"
+                      className="h-10 px-4"
+                      aria-invalid={Boolean(errors.displayName)}
+                      {...register("displayName")}
+                    />
+                    {errors.displayName && (
+                      <p role="alert" className="text-xs font-medium text-destructive">
+                        {errors.displayName.message}
+                      </p>
+                    )}
                   </div>
-                )}
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="profile-display-name">Display name</Label>
-                  <Input
-                    id="profile-display-name"
-                    type="text"
-                    aria-invalid={Boolean(errors.displayName)}
-                    {...register("displayName")}
-                  />
-                  {errors.displayName && (
-                    <p role="alert" className="text-xs font-medium text-destructive">
-                      {errors.displayName.message}
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="profile-username" className="text-sm font-semibold">
+                      Username
+                    </Label>
+                    <Input
+                      id="profile-username"
+                      type="text"
+                      className="h-10 px-4"
+                      aria-invalid={Boolean(errors.username)}
+                      {...register("username")}
+                    />
+                    {errors.username && (
+                      <p role="alert" className="text-xs font-medium text-destructive">
+                        {errors.username.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2">
+                    <Button
+                      type="submit"
+                      disabled={!isDirty || updateMutation.isPending}
+                      className="h-10 px-4 font-semibold"
+                    >
+                      {updateMutation.isPending ? (
+                        <>
+                          <Loader2 className="size-4 animate-spin" />
+                          Saving…
+                        </>
+                      ) : (
+                        <>
+                          <Save className="size-4" />
+                          Save Changes
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Session Security Card (5 cols) */}
+            <Card className="border-border bg-card lg:col-span-5">
+              <CardHeader className="p-6 pb-2">
+                <CardTitle className="font-heading text-xl">Session Security</CardTitle>
+                <CardDescription>
+                  Manage active refresh tokens across this browser and other devices.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4 p-6 pt-4">
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <p className="text-sm font-semibold">Sign out of this device</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Revokes your current browser refresh token and resets WebSocket auth.
                     </p>
-                  )}
+                  </div>
+                  <Button
+                    variant="outline"
+                    disabled={isLoggingOut}
+                    onClick={() => void handleLogout()}
+                    className="h-9 w-fit"
+                  >
+                    <LogOut className="size-4" />
+                    Sign Out
+                  </Button>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="profile-username">Username</Label>
-                  <Input
-                    id="profile-username"
-                    type="text"
-                    aria-invalid={Boolean(errors.username)}
-                    {...register("username")}
-                  />
-                  {errors.username && (
-                    <p role="alert" className="text-xs font-medium text-destructive">
-                      {errors.username.message}
+                <Separator />
+
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-destructive">Sign out all devices</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Immediately revokes every active refresh token linked to your account.
                     </p>
-                  )}
+                  </div>
+                  <Button
+                    variant="destructive"
+                    disabled={isLoggingOut}
+                    onClick={() => void handleLogoutAll()}
+                    className="h-9 w-fit"
+                  >
+                    <ShieldAlert className="size-4" />
+                    Sign Out All Devices
+                  </Button>
                 </div>
-
-                <Button
-                  type="submit"
-                  disabled={!isDirty || updateMutation.isPending}
-                  className="font-semibold"
-                >
-                  {updateMutation.isPending ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      Saving…
-                    </>
-                  ) : (
-                    <>
-                      <Save className="size-4" />
-                      Save Changes
-                    </>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Session Security Card */}
-          <Card className="border-border bg-card">
-            <CardHeader>
-              <CardTitle className="text-lg">Session Security</CardTitle>
-              <CardDescription>
-                Manage your active refresh tokens across this browser and other devices.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-semibold">Sign out of this device</p>
-                  <p className="text-xs text-muted-foreground">
-                    Revokes your current browser refresh token and resets WebSocket auth.
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  disabled={isLoggingOut}
-                  onClick={() => void handleLogout()}
-                >
-                  <LogOut className="size-4" />
-                  Sign Out
-                </Button>
-              </div>
-
-              <Separator />
-
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-semibold text-destructive">Sign out all devices</p>
-                  <p className="text-xs text-muted-foreground">
-                    Immediately revokes every active refresh token linked to your account.
-                  </p>
-                </div>
-                <Button
-                  variant="destructive"
-                  disabled={isLoggingOut}
-                  onClick={() => void handleLogoutAll()}
-                >
-                  <ShieldAlert className="size-4" />
-                  Sign Out All Devices
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </motion.div>
