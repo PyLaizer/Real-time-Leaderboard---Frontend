@@ -107,17 +107,35 @@ export function PublicPlayerView({ username }: { username: string }) {
   const rank = rankQuery.data;
   const stats = statsQuery.data;
 
+  const standingTopBarClass =
+    rank?.ranked && rank.rank === 1
+      ? "bg-podium-gold"
+      : rank?.ranked && rank.rank === 2
+        ? "bg-podium-silver"
+        : rank?.ranked && rank.rank === 3
+          ? "bg-podium-bronze"
+          : "bg-primary";
+
+  const avatarTintClass =
+    rank?.ranked && rank.rank === 1
+      ? "bg-podium-gold-tint"
+      : rank?.ranked && rank.rank === 2
+        ? "bg-podium-silver-tint"
+        : rank?.ranked && rank.rank === 3
+          ? "bg-podium-bronze-tint"
+          : "bg-accent";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8"
     >
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-primary"
         >
           <ArrowLeft className="size-3.5" />
           Leaderboard
@@ -125,23 +143,26 @@ export function PublicPlayerView({ username }: { username: string }) {
       </div>
 
       {/* Player Header + Global All-Time Rank */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-stretch gap-4 lg:grid-cols-12">
         <Card className="dot-grid-bg border-border bg-card lg:col-span-7">
-          <CardContent className="flex h-full items-center gap-5 p-6">
-            <Avatar className="size-16 border border-border">
-              <AvatarFallback className="bg-accent font-heading text-xl font-bold text-foreground">
+          <CardContent className="flex h-full items-center gap-6 p-8">
+            <Avatar className="size-16 shrink-0 border border-border">
+              <AvatarFallback
+                className={cn("font-heading text-2xl font-bold text-foreground", avatarTintClass)}
+              >
                 {getInitials(profile.displayName, profile.username)}
               </AvatarFallback>
             </Avatar>
-            <div className="space-y-1">
-              <p className="text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                 Competitor Profile
               </p>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
                 {profile.displayName}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-sm text-muted-foreground">
-                <span className="font-mono">@{profile.username}</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <span className="font-mono text-foreground">@{profile.username}</span>
+                <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs">
                   <Calendar className="size-3.5" />
                   Joined {formatDate(profile.createdAt)}
@@ -151,14 +172,15 @@ export function PublicPlayerView({ username }: { username: string }) {
           </CardContent>
         </Card>
 
-        {/* Global All-Time Rank Card */}
-        <Card className="border-border bg-card lg:col-span-5">
-          <CardHeader className="pb-2">
-            <p className="text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+        {/* Global All-Time Rank Card with 4px Metallic Top-Accent Bar */}
+        <Card className="overflow-hidden border-border bg-card lg:col-span-5">
+          <div className={cn("h-1 w-full", standingTopBarClass)} aria-hidden="true" />
+          <CardHeader className="px-6 pt-6 pb-2">
+            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Global All-Time Standing
             </p>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="flex flex-col gap-4 px-6 pb-6">
             {rankQuery.isLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : rankQuery.isError ? (
@@ -356,8 +378,21 @@ export function PublicPlayerView({ username }: { username: string }) {
                           <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                             {formatScore(topic.bestScore)}
                           </td>
-                          <td className="px-6 py-3.5 text-right font-mono font-semibold text-pulse-live tabular-nums">
-                            {topic.accuracyPercent.toFixed(1)}%
+                          <td className="px-6 py-4 text-right font-mono font-semibold text-pulse-live tabular-nums">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <span>{topic.accuracyPercent.toFixed(1)}%</span>
+                              <span
+                                aria-hidden="true"
+                                className="hidden h-1.5 w-12 overflow-hidden rounded-full bg-muted sm:inline-block"
+                              >
+                                <span
+                                  className="block h-full rounded-full bg-pulse-live"
+                                  style={{
+                                    width: `${Math.min(100, Math.max(0, topic.accuracyPercent))}%`,
+                                  }}
+                                />
+                              </span>
+                            </div>
                           </td>
                         </tr>
                       ))}
