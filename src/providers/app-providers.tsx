@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "./auth-provider";
 import { QueryProvider } from "./query-provider";
+import { RankChangeToastListener } from "./rank-change-toast-listener";
 import { SocketProvider } from "./socket-provider";
 import { ThemeProvider } from "./theme-provider";
 
@@ -54,6 +55,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <QueryProvider>
           <AuthProvider>
             <SocketProvider>
+              <RankChangeToastListener />
               {children}
               <ResponsiveToaster />
             </SocketProvider>
