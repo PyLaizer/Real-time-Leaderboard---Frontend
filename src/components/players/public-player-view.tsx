@@ -110,11 +110,9 @@ export function PublicPlayerView({ username }: { username: string }) {
   const standingTopBarClass =
     rank?.ranked && rank.rank === 1
       ? "bg-podium-gold"
-      : rank?.ranked && rank.rank === 2
-        ? "bg-podium-silver"
-        : rank?.ranked && rank.rank === 3
-          ? "bg-podium-bronze"
-          : "bg-primary";
+      : rank?.ranked && rank.rank === 3
+        ? "bg-podium-bronze"
+        : "bg-podium-silver";
 
   const avatarTintClass =
     rank?.ranked && rank.rank === 1
@@ -172,15 +170,15 @@ export function PublicPlayerView({ username }: { username: string }) {
           </CardContent>
         </Card>
 
-        {/* Global All-Time Rank Card with 4px Metallic Top-Accent Bar */}
-        <Card className="overflow-hidden border-border bg-card lg:col-span-5">
-          <div className={cn("h-1 w-full", standingTopBarClass)} aria-hidden="true" />
+        {/* Global All-Time Rank Card with Flush 4px Top-Accent Bar */}
+        <Card className="gap-0 overflow-hidden border-border bg-card py-0 lg:col-span-5">
+          <div className={cn("h-1 w-full shrink-0", standingTopBarClass)} aria-hidden="true" />
           <CardHeader className="px-6 pt-6 pb-2">
             <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Global All-Time Standing
             </p>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4 px-6 pb-6">
+          <CardContent className="flex flex-1 flex-col justify-between gap-4 px-6 pb-6">
             {rankQuery.isLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : rankQuery.isError ? (
