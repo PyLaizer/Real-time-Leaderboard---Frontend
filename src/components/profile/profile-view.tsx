@@ -448,8 +448,7 @@ export function ProfileView() {
               <CardHeader className="p-6 pb-2">
                 <CardTitle className="font-heading text-xl">Edit Profile</CardTitle>
                 <CardDescription>
-                  Changes to your display name or handle reflect immediately across all
-                  leaderboards.
+                  Update how your name and handle appear on live leaderboards.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6 pt-4">
@@ -532,15 +531,15 @@ export function ProfileView() {
               <CardHeader className="p-6 pb-2">
                 <CardTitle className="font-heading text-xl">Session Security</CardTitle>
                 <CardDescription>
-                  Manage active refresh tokens across this browser and other devices.
+                  Manage where you&apos;re signed in across your devices.
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-4 p-6 pt-4">
                 <div className="flex flex-col gap-3">
                   <div>
-                    <p className="text-sm font-semibold">Sign out of this device</p>
+                    <p className="text-sm font-semibold">Current browser session</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      Revokes your current browser refresh token and resets WebSocket auth.
+                      End your active session on this device only.
                     </p>
                   </div>
                   <Button
@@ -550,7 +549,7 @@ export function ProfileView() {
                     className="h-9 w-fit"
                   >
                     <LogOut className="size-4" />
-                    Sign Out
+                    Sign out of this device
                   </Button>
                 </div>
 
@@ -558,9 +557,10 @@ export function ProfileView() {
 
                 <div className="flex flex-col gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-destructive">Sign out all devices</p>
+                    <p className="text-sm font-semibold text-destructive">Sign out everywhere</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      Immediately revokes every active refresh token linked to your account.
+                      Immediately signs you out across every browser and device where your account
+                      is active.
                     </p>
                   </div>
                   <Button
@@ -570,7 +570,7 @@ export function ProfileView() {
                     className="h-9 w-fit"
                   >
                     <ShieldAlert className="size-4" />
-                    Sign Out All Devices
+                    Sign out all devices
                   </Button>
                 </div>
               </CardContent>
