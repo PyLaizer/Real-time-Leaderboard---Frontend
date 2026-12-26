@@ -181,7 +181,7 @@ export function LeaderboardTable({
                           {movement > 0 ? (
                             <span
                               aria-label={`Up ${movement} ${movement === 1 ? "rank" : "ranks"}`}
-                              className="bg-pulse-live px-1.5 py-0.5 font-mono text-[11px] font-semibold text-pulse-lime-foreground tabular-nums"
+                              className="bg-pulse-live px-1.5 py-0.5 font-mono text-[11px] font-medium text-pulse-lime-foreground tabular-nums"
                             >
                               ▲{movement}
                             </span>
@@ -190,7 +190,7 @@ export function LeaderboardTable({
                               aria-label={`Down ${Math.abs(movement)} ${
                                 Math.abs(movement) === 1 ? "rank" : "ranks"
                               }`}
-                              className="bg-destructive px-1.5 py-0.5 font-mono text-[11px] font-semibold text-destructive-foreground tabular-nums"
+                              className="bg-destructive px-1.5 py-0.5 font-mono text-[11px] font-medium text-destructive-foreground tabular-nums"
                             >
                               ▼{Math.abs(movement)}
                             </span>
@@ -232,7 +232,7 @@ export function LeaderboardTable({
                       <td className="px-6 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-2">
                           {isFlashing && highlightedDelta && highlightedDelta > 0 && (
-                            <span className="bg-pulse-lime px-1.5 py-0.5 font-mono text-xs font-semibold text-pulse-lime-foreground tabular-nums">
+                            <span className="bg-pulse-lime px-1.5 py-0.5 font-mono text-xs font-medium text-pulse-lime-foreground tabular-nums">
                               {formatDelta(highlightedDelta)}
                             </span>
                           )}

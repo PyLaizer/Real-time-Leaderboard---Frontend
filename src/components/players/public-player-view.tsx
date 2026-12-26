@@ -146,7 +146,10 @@ export function PublicPlayerView({ username }: { username: string }) {
           <CardContent className="flex h-full items-center gap-6 p-8">
             <Avatar className="size-16 shrink-0 border border-border">
               <AvatarFallback
-                className={cn("font-heading text-2xl font-bold text-foreground", avatarTintClass)}
+                className={cn(
+                  "font-heading text-2xl font-semibold text-foreground",
+                  avatarTintClass,
+                )}
               >
                 {getInitials(profile.displayName, profile.username)}
               </AvatarFallback>

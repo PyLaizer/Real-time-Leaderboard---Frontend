@@ -37,7 +37,7 @@ export function BrandLogo({ className, showWordmark = true }: BrandLogoProps) {
         />
       </svg>
       {showWordmark && (
-        <span className="font-heading text-lg font-bold tracking-tight text-foreground">
+        <span className="font-heading text-xl leading-[26px] font-semibold tracking-[-0.02em] text-foreground">
           RankPulse
         </span>
       )}

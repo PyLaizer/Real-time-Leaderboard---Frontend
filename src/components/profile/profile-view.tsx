@@ -227,7 +227,7 @@ export function ProfileView() {
         <CardContent className="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <Avatar className="size-16 shrink-0 border border-border">
-              <AvatarFallback className="bg-accent font-heading text-2xl font-bold text-foreground">
+              <AvatarFallback className="bg-accent font-heading text-2xl font-semibold text-foreground">
                 {getInitials(activeProfile.displayName, activeProfile.username)}
               </AvatarFallback>
             </Avatar>
@@ -384,7 +384,7 @@ export function ProfileView() {
                             </td>
                             <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                               {item.scoreDelta > 0 ? (
-                                <span className="inline-flex rounded-sm bg-pulse-lime px-1.5 py-0.5 text-xs font-semibold text-pulse-lime-foreground">
+                                <span className="inline-flex rounded-sm bg-pulse-lime px-1.5 py-0.5 text-xs font-medium text-pulse-lime-foreground">
                                   {formatDelta(item.scoreDelta)}
                                 </span>
                               ) : (
@@ -446,7 +446,7 @@ export function ProfileView() {
             {/* Edit Profile Card (7 cols) */}
             <Card className="border-border bg-card lg:col-span-7">
               <CardHeader className="p-6 pb-2">
-                <CardTitle className="font-heading text-xl">Edit Profile</CardTitle>
+                <CardTitle className="font-heading text-xl font-semibold">Edit Profile</CardTitle>
                 <CardDescription>
                   Update how your name and handle appear on live leaderboards.
                 </CardDescription>
@@ -529,7 +529,9 @@ export function ProfileView() {
             {/* Session Security Card (5 cols) */}
             <Card className="border-border bg-card lg:col-span-5">
               <CardHeader className="p-6 pb-2">
-                <CardTitle className="font-heading text-xl">Session Security</CardTitle>
+                <CardTitle className="font-heading text-xl font-semibold">
+                  Session Security
+                </CardTitle>
                 <CardDescription>
                   Manage where you&apos;re signed in across your devices.
                 </CardDescription>
