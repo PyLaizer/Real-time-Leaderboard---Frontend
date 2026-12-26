@@ -160,11 +160,11 @@ export function ArenaHero({
                       <div className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
                         <Link
                           href={`/players/${encodeURIComponent(event.username)}`}
-                          className="truncate font-semibold text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="truncate font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           @{event.username}
                         </Link>
-                        <span className="shrink-0 bg-pulse-lime px-1.5 py-0.5 text-[11px] font-semibold text-pulse-lime-foreground tabular-nums">
+                        <span className="shrink-0 bg-pulse-lime px-1.5 py-0.5 text-[11px] font-medium text-pulse-lime-foreground tabular-nums">
                           {formatDelta(event.scoreDelta)}
                         </span>
                         <span className="truncate text-muted-foreground">

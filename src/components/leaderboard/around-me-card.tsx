@@ -149,18 +149,28 @@ export function AroundMeCard({
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cn(
-                        "w-8 shrink-0 font-mono text-xs font-semibold tabular-nums",
-                        isMe ? "text-primary" : "text-muted-foreground",
+                        "w-8 shrink-0 font-mono text-xs tabular-nums",
+                        isMe ? "font-semibold text-primary" : "font-medium text-muted-foreground",
                       )}
                     >
                       {formatRank(neighbor.rank)}
                     </span>
-                    <span className="truncate font-mono text-xs text-foreground">
+                    <span
+                      className={cn(
+                        "truncate font-mono text-xs text-foreground",
+                        isMe ? "font-semibold" : "font-medium",
+                      )}
+                    >
                       @{neighbor.username}
                       {isMe && <span className="ml-1 font-sans text-primary">(You)</span>}
                     </span>
                   </div>
-                  <span className="shrink-0 font-mono text-xs font-semibold text-foreground tabular-nums">
+                  <span
+                    className={cn(
+                      "shrink-0 font-mono text-xs text-foreground tabular-nums",
+                      isMe ? "font-semibold" : "font-medium",
+                    )}
+                  >
                     {formatScore(neighbor.score)}
                   </span>
                 </Link>

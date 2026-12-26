@@ -134,7 +134,7 @@ export function TopPodium({
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center justify-center rounded-full font-heading font-bold text-foreground",
+                      "inline-flex shrink-0 items-center justify-center rounded-full font-heading font-semibold text-foreground",
                       slot.tintClass,
                       slot.avatarSizeClass,
                     )}
@@ -156,7 +156,7 @@ export function TopPodium({
 
                 <span
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1 px-2 py-1 font-mono text-xs font-semibold text-foreground tabular-nums",
+                    "inline-flex shrink-0 items-center gap-1 px-2 py-1 font-mono text-xs font-medium text-foreground tabular-nums",
                     slot.tintClass,
                   )}
                 >
@@ -173,7 +173,7 @@ export function TopPodium({
                 </span>
 
                 {isFlashing && lastScoreDelta && lastScoreDelta > 0 ? (
-                  <span className="bg-pulse-lime px-2 py-0.5 font-mono text-xs font-semibold text-pulse-lime-foreground tabular-nums">
+                  <span className="bg-pulse-lime px-2 py-0.5 font-mono text-xs font-medium text-pulse-lime-foreground tabular-nums">
                     +{lastScoreDelta.toLocaleString("en-US")} pts
                   </span>
                 ) : (
