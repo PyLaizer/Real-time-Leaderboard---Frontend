@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import type {
   AttemptResultDto,
+  CreateQuizDto,
   ListQuizzesQueryDto,
   PaginatedQuizzesResponseDto,
   QuizDetailDto,
@@ -31,5 +32,9 @@ export const quizzesApi = {
       `/quizzes/${encodeURIComponent(slug.trim())}/attempts`,
       payload,
     );
+  },
+
+  create(payload: CreateQuizDto): Promise<QuizDetailDto> {
+    return apiClient.post<QuizDetailDto>("/quizzes", payload);
   },
 };
