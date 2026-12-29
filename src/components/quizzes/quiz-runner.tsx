@@ -274,7 +274,7 @@ export function QuizRunner({
         aria-label="Quiz progress and timer"
         className="sticky top-16 z-30 overflow-hidden border border-border bg-card"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-sm font-semibold text-foreground">
               <span className="font-mono text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
@@ -465,7 +465,7 @@ export function QuizRunner({
       {/* 3. Bottom Navigation & Question Map Bar */}
       <section
         aria-label="Question navigation"
-        className="flex flex-col justify-between gap-4 border border-border bg-card px-6 py-4 sm:flex-row sm:items-center"
+        className="flex flex-col justify-between gap-4 border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:px-6 sm:py-4"
       >
         {/* Numbered Question Map */}
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Question map">
