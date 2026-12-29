@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   ci:
-    name: Lint, Typecheck & Build
+    name: Lint, Format, Typecheck, Test & Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -50,6 +50,9 @@ jobs:
 
       - name: Run typecheck
         run: pnpm run typecheck
+
+      - name: Run tests
+        run: pnpm run test
 
       - name: Build application
         run: pnpm run build

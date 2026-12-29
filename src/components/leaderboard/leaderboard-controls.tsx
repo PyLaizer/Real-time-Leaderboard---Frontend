@@ -95,7 +95,7 @@ export function LeaderboardControls({
         <div
           role="group"
           aria-label="Leaderboard period"
-          className="inline-flex items-center gap-1 border border-border bg-muted p-1"
+          className="grid w-full grid-cols-4 items-center gap-1 border border-border bg-muted p-1 sm:inline-flex sm:w-auto"
         >
           {PERIOD_OPTIONS.map((option) => {
             const active = period === option.value;
@@ -106,7 +106,7 @@ export function LeaderboardControls({
                 aria-pressed={active}
                 onClick={() => onSelectPeriod(option.value)}
                 className={cn(
-                  "relative px-3 py-1 text-sm font-semibold transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative px-2 py-1 text-center text-xs font-semibold transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-sm",
                   active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
