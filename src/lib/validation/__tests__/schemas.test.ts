@@ -5,6 +5,8 @@ import {
   slugify,
   toCreateQuizPayload,
   toCreateTopicPayload,
+  toUpdateQuizPayload,
+  updateQuizSchema,
 } from "@/lib/validation/admin";
 import { loginSchema, registerSchema } from "@/lib/validation/auth";
 
@@ -93,5 +95,53 @@ describe("admin validation schemas & payload sanitizers", () => {
       "  for (let i = 0; i < n; i++) {\n    sum += i;\n  }",
     );
     expect(payload.questions[0].options).toEqual(["O(n)", "O(1)"]);
+  });
+
+  it('rejects reserved quiz slug "admin"', () => {
+    const result = createQuizSchema.safeParse({
+      topicSlug: "algorithms",
+      title: "Admin Challenge",
+      slug: "admin",
+      description: "",
+      difficulty: "EASY",
+      timeLimitSeconds: 120,
+      isPublished: true,
+      questions: [
+        {
+          prompt: "Sample question prompt?",
+          options: [{ text: "Yes" }, { text: "No" }],
+          correctOptionIndex: 0,
+          points: 100,
+        },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("maps blank description to null in UpdateQuizDto", () => {
+    const cleared = toUpdateQuizPayload(
+      updateQuizSchema.parse({
+        title: "  Updated Quiz Title  ",
+        description: "   ",
+        difficulty: "HARD",
+        timeLimitSeconds: 420,
+      }),
+    );
+    expect(cleared).toEqual({
+      title: "Updated Quiz Title",
+      description: null,
+      difficulty: "HARD",
+      timeLimitSeconds: 420,
+    });
+
+    const populated = toUpdateQuizPayload(
+      updateQuizSchema.parse({
+        title: "Updated Quiz Title",
+        description: "  New summary  ",
+        difficulty: "EASY",
+        timeLimitSeconds: 180,
+      }),
+    );
+    expect(populated.description).toBe("New summary");
   });
 });
