@@ -9,18 +9,26 @@ import { Shield, ShieldAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { quizzesApi } from "@/lib/api/quizzes";
 import { topicsApi } from "@/lib/api/topics";
 import { useAuth } from "@/providers/auth-provider";
 import { CreateQuizForm } from "./create-quiz-form";
 import { CreateTopicForm } from "./create-topic-form";
 import { ExistingTopicsCard } from "./existing-topics-card";
+import { ManageQuizzesPanel } from "./manage-quizzes-panel";
 
-type StudioTab = "quiz" | "topic";
+type StudioTab = "manage" | "quiz" | "topic";
+
+const STUDIO_TABS: readonly { id: StudioTab; label: string }[] = [
+  { id: "manage", label: "Manage Quizzes" },
+  { id: "quiz", label: "Create Quiz" },
+  { id: "topic", label: "Create Topic" },
+];
 
 export function AdminStudioView() {
   const router = useRouter();
   const { user, isAuthenticated, isInitializing } = useAuth();
-  const [activeTab, setActiveTab] = React.useState<StudioTab>("quiz");
+  const [activeTab, setActiveTab] = React.useState<StudioTab>("manage");
   const [preferredTopicSlug, setPreferredTopicSlug] = React.useState<string | undefined>(undefined);
 
   const isAdmin = isAuthenticated && user?.role === "ADMIN";
@@ -36,6 +44,13 @@ export function AdminStudioView() {
     queryFn: () => topicsApi.list(),
     enabled: isAdmin,
     staleTime: 60_000,
+  });
+
+  const draftCountQuery = useQuery({
+    queryKey: ["admin", "quizzes", "draft-count"],
+    queryFn: () => quizzesApi.listAdmin({ status: "draft", page: 1, limit: 1 }),
+    enabled: isAdmin,
+    staleTime: 30_000,
   });
 
   if (isInitializing || !isAuthenticated) {
@@ -90,6 +105,7 @@ export function AdminStudioView() {
 
   const topics = topicsQuery.data ?? [];
   const totalPublishedQuizzes = topics.reduce((sum, topic) => sum + topic.quizCount, 0);
+  const totalDraftQuizzes = draftCountQuery.data?.total;
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -107,7 +123,7 @@ export function AdminStudioView() {
               Manage Topics &amp; Coding Quizzes
             </h1>
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              Create new coding categories and publish server-graded timed challenges.
+              Create categories, audit answer keys, edit metadata, and control quiz publishing.
             </p>
           </div>
 
@@ -115,7 +131,11 @@ export function AdminStudioView() {
             <span className="font-mono text-xs tabular-nums text-foreground">
               {topicsQuery.isLoading
                 ? "Loading catalog…"
-                : `${topics.length} ${topics.length === 1 ? "Topic" : "Topics"} · ${totalPublishedQuizzes} Published ${totalPublishedQuizzes === 1 ? "Quiz" : "Quizzes"}`}
+                : `${topics.length} ${topics.length === 1 ? "Topic" : "Topics"} · ${totalPublishedQuizzes} Published${
+                    totalDraftQuizzes !== undefined
+                      ? ` · ${totalDraftQuizzes} ${totalDraftQuizzes === 1 ? "Draft" : "Drafts"}`
+                      : ""
+                  }`}
             </span>
           </div>
         </div>
@@ -127,49 +147,45 @@ export function AdminStudioView() {
           role="tablist"
           aria-label="Admin Studio modes"
           onKeyDown={(event) => {
-            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            const currentIdx = STUDIO_TABS.findIndex((t) => t.id === activeTab);
+            if (event.key === "ArrowRight") {
               event.preventDefault();
-              const nextTab: StudioTab = activeTab === "quiz" ? "topic" : "quiz";
+              const nextTab = STUDIO_TABS[(currentIdx + 1) % STUDIO_TABS.length].id;
               setActiveTab(nextTab);
               document.getElementById(`studio-tab-${nextTab}`)?.focus();
+            } else if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              const prevTab =
+                STUDIO_TABS[(currentIdx - 1 + STUDIO_TABS.length) % STUDIO_TABS.length].id;
+              setActiveTab(prevTab);
+              document.getElementById(`studio-tab-${prevTab}`)?.focus();
             }
           }}
-          className="inline-flex gap-1 border border-border bg-muted p-1"
+          className="inline-flex max-w-full flex-wrap gap-1 border border-border bg-muted p-1"
         >
-          <button
-            id="studio-tab-quiz"
-            role="tab"
-            type="button"
-            tabIndex={activeTab === "quiz" ? 0 : -1}
-            aria-selected={activeTab === "quiz"}
-            aria-controls="studio-panel-quiz"
-            onClick={() => setActiveTab("quiz")}
-            className={cn(
-              "px-4 py-1.5 text-sm font-semibold transition-colors duration-100",
-              activeTab === "quiz"
-                ? "border border-border bg-card text-foreground"
-                : "border border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Create Quiz
-          </button>
-          <button
-            id="studio-tab-topic"
-            role="tab"
-            type="button"
-            tabIndex={activeTab === "topic" ? 0 : -1}
-            aria-selected={activeTab === "topic"}
-            aria-controls="studio-panel-topic"
-            onClick={() => setActiveTab("topic")}
-            className={cn(
-              "px-4 py-1.5 text-sm font-semibold transition-colors duration-100",
-              activeTab === "topic"
-                ? "border border-border bg-card text-foreground"
-                : "border border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Create Topic
-          </button>
+          {STUDIO_TABS.map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`studio-tab-${tab.id}`}
+                role="tab"
+                type="button"
+                tabIndex={selected ? 0 : -1}
+                aria-selected={selected}
+                aria-controls={`studio-panel-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "px-4 py-1.5 text-sm font-semibold transition-colors duration-100",
+                  selected
+                    ? "border border-border bg-card text-foreground"
+                    : "border border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -183,7 +199,9 @@ export function AdminStudioView() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.16, ease: "easeOut" }}
       >
-        {activeTab === "quiz" ? (
+        {activeTab === "manage" ? (
+          <ManageQuizzesPanel topics={topics} onSwitchToCreate={() => setActiveTab("quiz")} />
+        ) : activeTab === "quiz" ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <CreateQuizForm topics={topics} preferredTopicSlug={preferredTopicSlug} />

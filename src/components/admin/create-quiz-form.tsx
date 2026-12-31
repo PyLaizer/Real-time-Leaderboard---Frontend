@@ -49,10 +49,7 @@ export function CreateQuizForm({ topics, preferredTopicSlug }: CreateQuizFormPro
   const [isSlugManual, setIsSlugManual] = React.useState(false);
   const [expandedIndexes, setExpandedIndexes] = React.useState<Set<number>>(() => new Set([0]));
   const [serverError, setServerError] = React.useState<string | null>(null);
-  const [lastCreated, setLastCreated] = React.useState<{
-    quiz: QuizDetailDto;
-    isPublished: boolean;
-  } | null>(null);
+  const [lastCreated, setLastCreated] = React.useState<QuizDetailDto | null>(null);
   const lastAppliedPreferredTopicRef = React.useRef<string | undefined>(undefined);
 
   const form = useForm<CreateQuizFormValues>({
@@ -113,9 +110,9 @@ export function CreateQuizForm({ topics, preferredTopicSlug }: CreateQuizFormPro
 
   const createQuizMutation = useMutation({
     mutationFn: (values: CreateQuizFormValues) => quizzesApi.create(toCreateQuizPayload(values)),
-    onSuccess: (created, variables) => {
+    onSuccess: (created) => {
       setServerError(null);
-      setLastCreated({ quiz: created, isPublished: variables.isPublished });
+      setLastCreated(created);
       setIsSlugManual(false);
       setExpandedIndexes(new Set([0]));
       reset({
@@ -130,8 +127,9 @@ export function CreateQuizForm({ topics, preferredTopicSlug }: CreateQuizFormPro
       });
       void queryClient.invalidateQueries({ queryKey: ["topics"] });
       void queryClient.invalidateQueries({ queryKey: ["quizzes"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "quizzes"] });
       toast.success(
-        variables.isPublished
+        created.isPublished
           ? `Quiz "${created.title}" published.`
           : `Quiz "${created.title}" saved as draft.`,
       );
@@ -240,13 +238,13 @@ export function CreateQuizForm({ topics, preferredTopicSlug }: CreateQuizFormPro
             <CheckCircle2 className="size-4 shrink-0 text-pulse-live" aria-hidden="true" />
             <span>
               {lastCreated.isPublished ? "Published" : "Saved draft"}{" "}
-              <strong className="font-semibold">{lastCreated.quiz.title}</strong> (
-              <span className="font-mono text-xs">/{lastCreated.quiz.slug}</span>)
+              <strong className="font-semibold">{lastCreated.title}</strong> (
+              <span className="font-mono text-xs">/{lastCreated.slug}</span>)
             </span>
           </div>
           {lastCreated.isPublished ? (
             <Link
-              href={`/quizzes/${encodeURIComponent(lastCreated.quiz.slug)}`}
+              href={`/quizzes/${encodeURIComponent(lastCreated.slug)}`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               Open Quiz Arena

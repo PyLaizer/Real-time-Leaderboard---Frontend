@@ -110,6 +110,7 @@ export interface QuizSummaryDto {
   description: string | null;
   difficulty: Difficulty;
   timeLimitSeconds: number;
+  isPublished: boolean;
   questionCount: number;
   topic: QuizTopicSummaryDto;
   createdAt: string;
@@ -124,15 +125,37 @@ export interface QuizQuestionDto {
   orderIndex: number;
 }
 
+export interface AdminQuizQuestionDto extends QuizQuestionDto {
+  correctOptionIndex: number;
+}
+
 export interface QuizDetailDto extends QuizSummaryDto {
   questions: QuizQuestionDto[];
 }
+
+export interface AdminQuizDetailDto extends QuizSummaryDto {
+  questions: AdminQuizQuestionDto[];
+}
+
+export type AdminQuizStatus = "all" | "published" | "draft";
 
 export interface ListQuizzesQueryDto {
   topic?: string;
   difficulty?: Difficulty;
   page?: number;
   limit?: number;
+}
+
+export interface ListAdminQuizzesQueryDto extends ListQuizzesQueryDto {
+  status?: AdminQuizStatus;
+}
+
+export interface UpdateQuizDto {
+  title?: string;
+  description?: string | null;
+  difficulty?: Difficulty;
+  timeLimitSeconds?: number;
+  isPublished?: boolean;
 }
 
 export interface PaginatedQuizzesResponseDto {

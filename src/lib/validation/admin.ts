@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CreateQuizDto, CreateTopicDto } from "@/types/api";
+import type { CreateQuizDto, CreateTopicDto, UpdateQuizDto } from "@/types/api";
 
 export const KEBAB_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -91,7 +91,10 @@ export const createQuizSchema = z.object({
     .trim()
     .min(3, "Slug must be at least 3 characters.")
     .max(96, "Slug cannot exceed 96 characters.")
-    .regex(KEBAB_SLUG_REGEX, "Slug must be lowercase kebab-case (e.g. dynamic-programming-101)."),
+    .regex(KEBAB_SLUG_REGEX, "Slug must be lowercase kebab-case (e.g. dynamic-programming-101).")
+    .refine((value) => value.toLowerCase() !== "admin", {
+      message: 'Slug "admin" is reserved. Choose a different slug.',
+    }),
   description: z.string().trim().max(1000, "Description cannot exceed 1000 characters.").optional(),
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
   timeLimitSeconds: z
@@ -136,4 +139,31 @@ export function toCreateQuizPayload(values: CreateQuizFormValues): CreateQuizDto
   }
 
   return payload;
+}
+
+export const updateQuizSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, "Quiz title must be at least 3 characters.")
+    .max(120, "Quiz title cannot exceed 120 characters."),
+  description: z.string().trim().max(1000, "Description cannot exceed 1000 characters.").optional(),
+  difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
+  timeLimitSeconds: z
+    .number({ error: "Enter a time limit between 30 and 3600 seconds." })
+    .int("Time limit must be a whole number of seconds.")
+    .min(30, "Time limit must be at least 30 seconds.")
+    .max(3600, "Time limit cannot exceed 3600 seconds (1 hour)."),
+});
+
+export type UpdateQuizFormValues = z.infer<typeof updateQuizSchema>;
+
+export function toUpdateQuizPayload(values: UpdateQuizFormValues): UpdateQuizDto {
+  const trimmedDescription = values.description?.trim() ?? "";
+  return {
+    title: values.title.trim(),
+    description: trimmedDescription.length > 0 ? trimmedDescription : null,
+    difficulty: values.difficulty,
+    timeLimitSeconds: values.timeLimitSeconds,
+  };
 }
