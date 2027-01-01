@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "cn";
 import { ArrowLeft, ArrowRight, RotateCcw, Star } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDurationMs, formatScore } from "@/lib/format";
 import type { AttemptResultDto, QuizDetailDto } from "@/types/api";
@@ -47,7 +48,7 @@ export function QuizResults({ quiz, result, onRetake }: QuizResultsProps) {
       className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8"
     >
       {/* 1. Hero Score Banner Card */}
-      <section className="dot-grid-bg overflow-hidden border border-border bg-card">
+      <AmbientHeroSurface>
         <div
           className={cn("h-1 w-full", result.isNewPersonalBest ? "bg-pulse-lime" : "bg-primary")}
           aria-hidden="true"
@@ -101,7 +102,7 @@ export function QuizResults({ quiz, result, onRetake }: QuizResultsProps) {
             </p>
           </div>
         </div>
-      </section>
+      </AmbientHeroSurface>
 
       {/* 2. 4-Column Score Telemetry Breakdown Grid */}
       <section

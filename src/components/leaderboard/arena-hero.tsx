@@ -4,13 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { ArrowRight, Radio } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDelta, formatRank } from "@/lib/format";
 import { useSocket } from "@/providers/socket-provider";
@@ -97,30 +92,6 @@ export function ArenaHero({
 }: ArenaHeroProps) {
   const { isConnected } = useSocket();
   const [nowMs, setNowMs] = React.useState(0);
-  const [isPointerInside, setIsPointerInside] = React.useState(false);
-
-  const mouseX = useMotionValue(-999);
-  const mouseY = useMotionValue(-999);
-  const smoothX = useSpring(mouseX, { stiffness: 260, damping: 28, mass: 0.4 });
-  const smoothY = useSpring(mouseY, { stiffness: 260, damping: 28, mass: 0.4 });
-
-  const spotlightBackground = useMotionTemplate`radial-gradient(420px circle at ${smoothX}px ${smoothY}px, var(--hero-spotlight-core) 0%, var(--hero-spotlight-mid) 45%, transparent 75%)`;
-
-  function handlePointerMove(event: React.PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse") {
-      return;
-    }
-    const rect = event.currentTarget.getBoundingClientRect();
-    mouseX.set(event.clientX - rect.left);
-    mouseY.set(event.clientY - rect.top);
-    if (!isPointerInside) {
-      setIsPointerInside(true);
-    }
-  }
-
-  function handlePointerLeave() {
-    setIsPointerInside(false);
-  }
 
   React.useEffect(() => {
     if (liveEvents.length === 0) {
@@ -131,21 +102,8 @@ export function ArenaHero({
   }, [liveEvents.length]);
 
   return (
-    <section
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="hero-ambient-bg relative overflow-hidden border border-border bg-card p-6 sm:p-8"
-    >
-      {/* Interactive Cursor-Tracking Cobalt -> Emerald Spotlight */}
-      <motion.div
-        aria-hidden="true"
-        style={{ background: spotlightBackground }}
-        animate={{ opacity: isPointerInside ? 1 : 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="pointer-events-none absolute inset-0 z-0 motion-reduce:hidden"
-      />
-
-      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+    <AmbientHeroSurface className="p-6 sm:p-8">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
         {/* Left Column (7 cols) */}
         <div className="flex flex-col items-start gap-4 lg:col-span-7">
           <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -283,6 +241,6 @@ export function ArenaHero({
           </div>
         </div>
       </div>
-    </section>
+    </AmbientHeroSurface>
   );
 }

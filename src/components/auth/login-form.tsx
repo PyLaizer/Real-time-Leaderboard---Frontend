@@ -8,6 +8,7 @@ import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -70,7 +71,10 @@ export function LoginForm() {
     >
       <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
         {/* Left Panel (5 cols — Editorial Telemetry Showcase) */}
-        <section className="dot-grid-bg flex flex-col justify-between gap-6 rounded-lg border border-border bg-muted p-8 lg:col-span-5">
+        <AmbientHeroSurface
+          className="flex flex-col p-8 lg:col-span-5"
+          contentClassName="flex flex-1 flex-col justify-between gap-6"
+        >
           <div className="flex flex-col gap-4">
             <span className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Competitor Access
@@ -136,7 +140,7 @@ export function LoginForm() {
               </span>
             ))}
           </div>
-        </section>
+        </AmbientHeroSurface>
 
         {/* Right Panel (7 cols — Sign In Form Card) */}
         <section className="flex flex-col justify-center rounded-lg border border-border bg-card p-8 lg:col-span-7">

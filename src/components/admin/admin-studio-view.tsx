@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Shield, ShieldAlert } from "lucide-react";
 import { motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { quizzesApi } from "@/lib/api/quizzes";
@@ -110,7 +111,7 @@ export function AdminStudioView() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* 1. Editorial Studio Header */}
-      <section className="dot-grid-bg border border-border bg-card p-6 sm:p-8">
+      <AmbientHeroSurface className="p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-1.5">
             <div className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -139,7 +140,7 @@ export function AdminStudioView() {
             </span>
           </div>
         </div>
-      </section>
+      </AmbientHeroSurface>
 
       {/* 2. Segmented Studio Tabs */}
       <section aria-label="Studio mode selector">
