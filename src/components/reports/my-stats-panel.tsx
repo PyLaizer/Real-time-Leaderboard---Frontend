@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { AlertCircle, ArrowRight, Lock, RefreshCw, Target } from "lucide-react";
+import { TopicEmblem } from "@/components/quizzes/topic-emblem";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { RadialAccuracyGauge } from "@/components/ui/radial-accuracy-gauge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api-client";
 import { reportsApi } from "@/lib/api/reports";
@@ -166,22 +168,19 @@ export function MyStatsPanel() {
           </span>
         </div>
 
-        <div className="border border-border bg-card p-5">
-          <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Overall Accuracy
-          </span>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-foreground dark:text-pulse-live">
-            {stats.overallAccuracyPercent.toFixed(1)}%
-          </p>
-          <div
-            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"
-            aria-hidden="true"
-          >
-            <div
-              className="h-full rounded-full bg-pulse-live"
-              style={{ width: `${clampedAccuracy}%` }}
-            />
+        <div className="flex items-center justify-between gap-3 border border-border bg-card p-5">
+          <div>
+            <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              Overall Accuracy
+            </span>
+            <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-foreground dark:text-pulse-live">
+              {stats.overallAccuracyPercent.toFixed(1)}%
+            </p>
+            <span className="mt-1 block font-mono text-xs text-muted-foreground">
+              Across all quizzes
+            </span>
           </div>
+          <RadialAccuracyGauge percent={clampedAccuracy} />
         </div>
 
         <div className="border border-border bg-card p-5">
@@ -252,14 +251,17 @@ export function MyStatsPanel() {
                       <td className="px-6 py-4">
                         <Link
                           href={`/quizzes?topic=${encodeURIComponent(item.topicSlug)}`}
-                          className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="group inline-flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span className="text-sm font-semibold text-foreground group-hover:text-primary group-hover:underline">
-                            {item.topicName}
-                          </span>
-                          <span className="font-mono text-xs text-muted-foreground">
-                            /{item.topicSlug}
-                          </span>
+                          <TopicEmblem slug={item.topicSlug} />
+                          <div className="flex flex-col">
+                            <span className="text-sm font-semibold text-foreground group-hover:text-primary group-hover:underline">
+                              {item.topicName}
+                            </span>
+                            <span className="font-mono text-xs text-muted-foreground">
+                              /{item.topicSlug}
+                            </span>
+                          </div>
                         </Link>
                       </td>
                       <td className="px-3 py-4 text-right font-mono text-sm font-semibold tabular-nums text-primary">

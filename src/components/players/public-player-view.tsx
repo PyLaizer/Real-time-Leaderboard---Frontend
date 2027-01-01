@@ -16,10 +16,12 @@ import {
   UserX,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { TopicEmblem } from "@/components/quizzes/topic-emblem";
 import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadialAccuracyGauge } from "@/components/ui/radial-accuracy-gauge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api-client";
 import { leaderboardsApi } from "@/lib/api/leaderboards";
@@ -124,6 +126,24 @@ export function PublicPlayerView({ username }: { username: string }) {
           ? "bg-podium-bronze-tint"
           : "bg-accent";
 
+  const standingSurfaceClass =
+    rank?.ranked && rank.rank === 1
+      ? "podium-gold-surface border-podium-gold"
+      : rank?.ranked && rank.rank === 2
+        ? "podium-silver-surface border-podium-silver"
+        : rank?.ranked && rank.rank === 3
+          ? "podium-bronze-surface border-podium-bronze"
+          : "border-border bg-card";
+
+  const standingTierLabel =
+    rank?.ranked && rank.rank === 1
+      ? "Champion"
+      : rank?.ranked && rank.rank === 2
+        ? "Runner-Up"
+        : rank?.ranked && rank.rank === 3
+          ? "3rd Place"
+          : null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -173,12 +193,17 @@ export function PublicPlayerView({ username }: { username: string }) {
         </AmbientHeroSurface>
 
         {/* Global All-Time Rank Card with Flush 4px Top-Accent Bar */}
-        <Card className="gap-0 overflow-hidden border-border bg-card py-0 lg:col-span-5">
+        <Card className={cn("gap-0 overflow-hidden py-0 lg:col-span-5", standingSurfaceClass)}>
           <div className={cn("h-1 w-full shrink-0", standingTopBarClass)} aria-hidden="true" />
-          <CardHeader className="px-6 pt-6 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 px-6 pt-6 pb-2">
             <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
               Global All-Time Standing
             </p>
+            {standingTierLabel && (
+              <span className="rounded-full border border-border bg-card/80 px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+                {standingTierLabel}
+              </span>
+            )}
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4 px-6 pb-6">
             {rankQuery.isLoading ? (
@@ -286,19 +311,22 @@ export function PublicPlayerView({ username }: { username: string }) {
             </Card>
 
             <Card className="border-border bg-card">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between text-muted-foreground">
-                  <span className="text-[11px] font-semibold tracking-wider uppercase">
-                    Overall Accuracy
-                  </span>
-                  <Target className="size-4 text-primary" />
+              <CardContent className="flex items-center justify-between gap-3 p-5">
+                <div>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase">
+                      Overall Accuracy
+                    </span>
+                    <Target className="size-3.5 text-primary" aria-hidden="true" />
+                  </div>
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums">
+                    {stats.overallAccuracyPercent.toFixed(1)}%
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+                    Avg score: {Math.round(stats.averageScore)} pts
+                  </p>
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums">
-                  {stats.overallAccuracyPercent.toFixed(1)}%
-                </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
-                  Avg score: {Math.round(stats.averageScore)} pts
-                </p>
+                <RadialAccuracyGauge percent={stats.overallAccuracyPercent} />
               </CardContent>
             </Card>
 
@@ -364,7 +392,10 @@ export function PublicPlayerView({ username }: { username: string }) {
                           className="transition-colors duration-100 hover:bg-muted/40"
                         >
                           <td className="px-6 py-3.5 font-medium text-foreground">
-                            {topic.topicName}
+                            <div className="flex items-center gap-2.5">
+                              <TopicEmblem slug={topic.topicSlug} />
+                              <span>{topic.topicName}</span>
+                            </div>
                           </td>
                           <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums">
                             {formatScore(topic.totalPointsEarned)}
