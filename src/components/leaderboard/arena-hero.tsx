@@ -101,38 +101,8 @@ export function ArenaHero({
   }, [liveEvents.length]);
 
   return (
-    <section className="dot-grid-bg relative overflow-hidden border border-border bg-card p-6 sm:p-8">
-      {/* Decorative Geometric Arena Backdrop Graphic */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 260 180"
-        fill="none"
-        className="pointer-events-none absolute top-0 right-1/3 hidden h-48 w-64 opacity-[0.14] select-none lg:block dark:opacity-[0.18]"
-      >
-        <rect x="24" y="96" width="28" height="68" className="fill-podium-silver" />
-        <rect x="64" y="56" width="28" height="108" className="fill-podium-gold" />
-        <rect x="104" y="116" width="28" height="48" className="fill-podium-bronze" />
-        <path
-          d="M12 108 L46 72 L78 40 L122 86 L168 32 L214 54"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-primary"
-        />
-        <circle cx="78" cy="40" r="5" className="fill-pulse-live" />
-        <circle cx="168" cy="32" r="5" className="fill-primary" />
-        <text
-          x="176"
-          y="96"
-          className="fill-foreground font-mono text-[14px] font-semibold"
-          opacity="0.7"
-        >
-          {"{ O(1) }"}
-        </text>
-      </svg>
-
-      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+    <section className="dot-grid-bg border border-border bg-card p-6 sm:p-8">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
         {/* Left Column (7 cols) */}
         <div className="flex flex-col items-start gap-4 lg:col-span-7">
           <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
