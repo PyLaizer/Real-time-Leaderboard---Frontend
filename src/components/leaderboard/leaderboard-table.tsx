@@ -179,21 +179,27 @@ export function LeaderboardTable({
                           </span>
 
                           {movement > 0 ? (
-                            <span
+                            <motion.span
+                              initial={{ scale: 0.75, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: "spring", stiffness: 520, damping: 24 }}
                               aria-label={`Up ${movement} ${movement === 1 ? "rank" : "ranks"}`}
                               className="bg-pulse-live px-1.5 py-0.5 font-mono text-[11px] font-medium text-pulse-lime-foreground tabular-nums"
                             >
                               ▲{movement}
-                            </span>
+                            </motion.span>
                           ) : movement < 0 ? (
-                            <span
+                            <motion.span
+                              initial={{ scale: 0.75, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: "spring", stiffness: 520, damping: 24 }}
                               aria-label={`Down ${Math.abs(movement)} ${
                                 Math.abs(movement) === 1 ? "rank" : "ranks"
                               }`}
                               className="bg-destructive px-1.5 py-0.5 font-mono text-[11px] font-medium text-destructive-foreground tabular-nums"
                             >
                               ▼{Math.abs(movement)}
-                            </span>
+                            </motion.span>
                           ) : (
                             <span
                               aria-hidden="true"
@@ -232,9 +238,14 @@ export function LeaderboardTable({
                       <td className="px-6 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-2">
                           {isFlashing && highlightedDelta && highlightedDelta > 0 && (
-                            <span className="bg-pulse-lime px-1.5 py-0.5 font-mono text-xs font-medium text-pulse-lime-foreground tabular-nums">
+                            <motion.span
+                              initial={{ scale: 0.8, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                              className="bg-pulse-lime px-1.5 py-0.5 font-mono text-xs font-medium text-pulse-lime-foreground tabular-nums"
+                            >
                               {formatDelta(highlightedDelta)}
-                            </span>
+                            </motion.span>
                           )}
                           <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                             {formatScore(entry.score)}

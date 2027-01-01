@@ -179,3 +179,162 @@
 .dark .dot-grid-bg {
   background-image: radial-gradient(rgba(248, 250, 252, 0.08) 1px, transparent 1px);
 }
+
+/* Wave 1: Metallic Top-3 Podium Surfaces & Championship Pennant (Stitch-approved) */
+.podium-gold-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 42%,
+      rgba(255, 255, 255, 0.42) 48%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, rgba(245, 158, 11, 0.35) 100%);
+}
+
+.dark .podium-gold-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 42%,
+      rgba(245, 158, 11, 0.14) 48%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #3b2a12 0%, #271d0f 55%, #1a140b 100%);
+}
+
+.podium-silver-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 32%,
+      rgba(255, 255, 255, 0.5) 36%,
+      transparent 40%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.34) 50%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 55%, rgba(148, 163, 184, 0.4) 100%);
+}
+
+.dark .podium-silver-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 32%,
+      rgba(255, 255, 255, 0.1) 36%,
+      transparent 40%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.07) 50%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #283244 0%, #1b2230 55%, #141923 100%);
+}
+
+.podium-bronze-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 32%,
+      rgba(255, 237, 213, 0.48) 36%,
+      transparent 40%,
+      transparent 46%,
+      rgba(255, 237, 213, 0.3) 50%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #ffedd5 0%, rgba(253, 186, 116, 0.7) 55%, rgba(194, 65, 12, 0.3) 100%);
+}
+
+.dark .podium-bronze-surface {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      transparent 32%,
+      rgba(217, 119, 6, 0.14) 36%,
+      transparent 40%,
+      transparent 46%,
+      rgba(217, 119, 6, 0.09) 50%,
+      transparent 54%,
+      transparent 100%
+    ),
+    linear-gradient(135deg, #382317 0%, #261810 55%, #1a120c 100%);
+}
+
+.podium-pennant {
+  background-color: #dc2626;
+  border-left: 2px solid #facc15;
+  border-right: 2px solid #facc15;
+  border-bottom: 2px solid #facc15;
+}
+
+.dark .podium-pennant {
+  border-left-color: #f59e0b;
+  border-right-color: #f59e0b;
+  border-bottom-color: #f59e0b;
+}
+
+@keyframes podium-shimmer-sweep {
+  0%,
+  72% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.podium-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: podium-shimmer-sweep 6.5s ease-in-out infinite;
+}
+
+.dark .podium-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes brand-ecg-sweep {
+  0% {
+    stroke-dashoffset: 38;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.group:hover .brand-ecg-path {
+  stroke-dasharray: 38;
+  animation: brand-ecg-sweep 0.55s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podium-shimmer::after,
+  .group:hover .brand-ecg-path {
+    animation: none;
+  }
+}

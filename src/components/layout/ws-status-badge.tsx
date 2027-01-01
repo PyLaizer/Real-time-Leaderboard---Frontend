@@ -12,12 +12,12 @@ export function WsStatusBadge({ className }: { className?: string }) {
         role="status"
         aria-label="Live WebSocket connected"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-semibold tracking-wider text-foreground uppercase",
+          "inline-flex items-center gap-1.5 rounded-full border border-pulse-live/40 bg-card px-2.5 py-1 text-[11px] font-semibold tracking-wider text-foreground uppercase",
           className,
         )}
       >
         <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pulse-live opacity-60" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pulse-live opacity-65" />
           <span className="relative inline-flex size-2 rounded-full bg-pulse-live" />
         </span>
         Live
