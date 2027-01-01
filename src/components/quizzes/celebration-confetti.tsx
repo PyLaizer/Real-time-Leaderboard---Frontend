@@ -5,31 +5,53 @@ import { motion, useReducedMotion } from "motion/react";
 
 interface ConfettiPiece {
   id: number;
+  startX: number;
   dx: number;
-  dy: number;
+  peakY: number;
+  endY: number;
   rotate: number;
   color: string;
-  size: number;
+  width: number;
+  height: number;
   delay: number;
-  isRibbon: boolean;
+  duration: number;
 }
 
-const CONFETTI_COLORS = ["#2563EB", "#F59E0B", "#10B981", "#84CC16", "#F43F5E", "#7C3AED"];
+const CONFETTI_COLORS = [
+  "#2563EB",
+  "#F59E0B",
+  "#10B981",
+  "#84CC16",
+  "#F43F5E",
+  "#7C3AED",
+  "#06B6D4",
+];
 
-const PIECES: ConfettiPiece[] = Array.from({ length: 24 }, (_, idx) => {
-  const angle = -Math.PI + (idx / 23) * Math.PI;
-  const radius = 90 + ((idx * 37) % 130);
-  const dx = Math.cos(angle) * radius * 1.45;
-  const dy = Math.sin(angle) * radius * 0.75 + 70 + ((idx * 29) % 85);
+// 64 deterministic geometric confetti pieces across two staggered celebratory waves.
+const PIECES: ConfettiPiece[] = Array.from({ length: 64 }, (_, idx) => {
+  const wave = idx < 36 ? 0 : 1;
+  const localIdx = wave === 0 ? idx : idx - 36;
+  const waveCount = wave === 0 ? 36 : 28;
+  const spreadRatio = localIdx / Math.max(1, waveCount - 1) - 0.5; // -0.5 .. +0.5
+  const startX = spreadRatio * 220;
+  const dx = startX + spreadRatio * 460 + (((idx * 53) % 90) - 45);
+  const peakY = -(30 + ((idx * 31) % 95));
+  const endY = 260 + ((idx * 47) % 220);
+  const isRibbon = idx % 3 !== 0;
+  const baseSize = idx % 4 === 0 ? 10 : idx % 2 === 0 ? 8 : 7;
+
   return {
     id: idx,
+    startX,
     dx,
-    dy,
-    rotate: (idx % 2 === 0 ? 1 : -1) * (140 + ((idx * 43) % 220)),
+    peakY,
+    endY,
+    rotate: (idx % 2 === 0 ? 1 : -1) * (240 + ((idx * 67) % 360)),
     color: CONFETTI_COLORS[idx % CONFETTI_COLORS.length],
-    size: idx % 3 === 0 ? 9 : 7,
-    delay: (idx % 6) * 0.03,
-    isRibbon: idx % 2 === 0,
+    width: isRibbon ? Math.round(baseSize * 1.75) : baseSize,
+    height: isRibbon ? Math.round(baseSize * 0.55) : baseSize,
+    delay: (wave === 0 ? 0 : 0.6) + (localIdx % 9) * 0.055,
+    duration: 3.1 + ((idx * 19) % 11) * 0.1,
   };
 });
 
@@ -41,7 +63,7 @@ export function CelebrationConfetti({ active }: { active: boolean }) {
     if (!active || prefersReduced) {
       return;
     }
-    const timer = window.setTimeout(() => setVisible(false), 1800);
+    const timer = window.setTimeout(() => setVisible(false), 5400);
     return () => window.clearTimeout(timer);
   }, [active, prefersReduced]);
 
@@ -58,23 +80,24 @@ export function CelebrationConfetti({ active }: { active: boolean }) {
         {PIECES.map((piece) => (
           <motion.span
             key={piece.id}
-            initial={{ x: 0, y: 0, scale: 0.4, opacity: 1, rotate: 0 }}
+            initial={{ x: piece.startX, y: 0, scale: 0.35, opacity: 0, rotate: 0 }}
             animate={{
-              x: piece.dx,
-              y: piece.dy,
-              scale: [0.4, 1.1, 0.9],
-              opacity: [1, 1, 0],
+              x: [piece.startX, (piece.startX + piece.dx) * 0.55, piece.dx],
+              y: [0, piece.peakY, piece.endY],
+              scale: [0.35, 1.1, 0.95],
+              opacity: [0, 1, 1, 0],
               rotate: piece.rotate,
             }}
             transition={{
-              duration: 1.35,
+              duration: piece.duration,
               delay: piece.delay,
-              ease: [0.16, 1, 0.3, 1],
+              times: [0, 0.22, 0.78, 1],
+              ease: [0.16, 0.88, 0.32, 1],
             }}
             style={{
               backgroundColor: piece.color,
-              width: piece.isRibbon ? piece.size * 1.6 : piece.size,
-              height: piece.isRibbon ? piece.size * 0.55 : piece.size,
+              width: piece.width,
+              height: piece.height,
             }}
             className="absolute block"
           />
