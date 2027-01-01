@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cn } from "cn";
 import { ArrowLeft, ArrowRight, Clock, HelpCircle, Lock, Zap } from "lucide-react";
 import { motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { formatDurationMs } from "@/lib/format";
@@ -43,7 +44,7 @@ export function QuizBriefing({
       </div>
 
       {/* Main Briefing Card */}
-      <section className="dot-grid-bg border border-border bg-card">
+      <AmbientHeroSurface>
         <div className="h-1 w-full bg-primary" aria-hidden="true" />
         <div className="flex flex-col gap-6 p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -156,7 +157,7 @@ export function QuizBriefing({
             </Link>
           </div>
         </div>
-      </section>
+      </AmbientHeroSurface>
     </motion.div>
   );
 }

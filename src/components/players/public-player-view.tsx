@@ -16,6 +16,7 @@ import {
   UserX,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -142,36 +143,34 @@ export function PublicPlayerView({ username }: { username: string }) {
 
       {/* Player Header + Global All-Time Rank */}
       <div className="grid items-stretch gap-4 lg:grid-cols-12">
-        <Card className="dot-grid-bg border-border bg-card lg:col-span-7">
-          <CardContent className="flex h-full items-center gap-6 p-8">
-            <Avatar className="size-16 shrink-0 border border-border">
-              <AvatarFallback
-                className={cn(
-                  "font-heading text-2xl font-semibold text-foreground",
-                  avatarTintClass,
-                )}
-              >
-                {getInitials(profile.displayName, profile.username)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col gap-1">
-              <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-                Competitor Profile
-              </p>
-              <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
-                {profile.displayName}
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <span className="font-mono text-foreground">@{profile.username}</span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-                  <Calendar className="size-3.5" />
-                  Joined {formatDate(profile.createdAt)}
-                </span>
-              </div>
+        <AmbientHeroSurface
+          className="flex items-center lg:col-span-7"
+          contentClassName="flex h-full w-full items-center gap-6 p-8"
+        >
+          <Avatar className="size-16 shrink-0 border border-border">
+            <AvatarFallback
+              className={cn("font-heading text-2xl font-semibold text-foreground", avatarTintClass)}
+            >
+              {getInitials(profile.displayName, profile.username)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col gap-1">
+            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              Competitor Profile
+            </p>
+            <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
+              {profile.displayName}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span className="font-mono text-foreground">@{profile.username}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                <Calendar className="size-3.5" />
+                Joined {formatDate(profile.createdAt)}
+              </span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </AmbientHeroSurface>
 
         {/* Global All-Time Rank Card with Flush 4px Top-Accent Bar */}
         <Card className="gap-0 overflow-hidden border-border bg-card py-0 lg:col-span-5">

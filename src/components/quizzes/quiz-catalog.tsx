@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { AlertCircle, ArrowRight, ChevronLeft, ChevronRight, Code2 } from "lucide-react";
 import { motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -94,7 +95,7 @@ export function QuizCatalog() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* 1. Compact Editorial Page Header */}
-      <section className="dot-grid-bg border border-border bg-card p-6 sm:p-8">
+      <AmbientHeroSurface className="p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -118,7 +119,7 @@ export function QuizCatalog() {
                 } · Up to +20% Speed Bonus`}
           </div>
         </div>
-      </section>
+      </AmbientHeroSurface>
 
       {/* 2. Filter Control Bar */}
       <section

@@ -24,6 +24,7 @@ import {
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -223,61 +224,59 @@ export function ProfileView() {
       className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-8"
     >
       {/* Account Summary Header */}
-      <Card className="dot-grid-bg border-border bg-card">
-        <CardContent className="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Avatar className="size-16 shrink-0 border border-border">
-              <AvatarFallback className="bg-accent font-heading text-2xl font-semibold text-foreground">
-                {getInitials(activeProfile.displayName, activeProfile.username)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
-                  {activeProfile.displayName}
-                </h1>
-                <Badge
-                  variant={activeProfile.role === "ADMIN" ? "default" : "secondary"}
-                  className="rounded-sm font-mono text-[11px] tracking-[0.08em] uppercase"
-                >
-                  {activeProfile.role === "ADMIN" && <Shield className="mr-1 size-3" />}
-                  {activeProfile.role}
-                </Badge>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                <span className="font-mono text-foreground">@{activeProfile.username}</span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5 text-[13px]">
-                  <Mail className="size-3.5" />
-                  {activeProfile.email}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-                  <Calendar className="size-3.5" />
-                  Joined {formatDate(activeProfile.createdAt)}
-                </span>
-              </div>
+      <AmbientHeroSurface contentClassName="flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Avatar className="size-16 shrink-0 border border-border">
+            <AvatarFallback className="bg-accent font-heading text-2xl font-semibold text-foreground">
+              {getInitials(activeProfile.displayName, activeProfile.username)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-heading text-[28px] leading-[34px] font-bold tracking-tight">
+                {activeProfile.displayName}
+              </h1>
+              <Badge
+                variant={activeProfile.role === "ADMIN" ? "default" : "secondary"}
+                className="rounded-sm font-mono text-[11px] tracking-[0.08em] uppercase"
+              >
+                {activeProfile.role === "ADMIN" && <Shield className="mr-1 size-3" />}
+                {activeProfile.role}
+              </Badge>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span className="font-mono text-foreground">@{activeProfile.username}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 text-[13px]">
+                <Mail className="size-3.5" />
+                {activeProfile.email}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                <Calendar className="size-3.5" />
+                Joined {formatDate(activeProfile.createdAt)}
+              </span>
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-col gap-2 sm:items-end">
-            <Link
-              href={`/players/${activeProfile.username}`}
-              className={cn(buttonVariants({ variant: "outline" }), "h-9 gap-1.5 bg-card px-4")}
-            >
-              Public Profile
-              <ExternalLink className="size-3.5" />
-            </Link>
-            <p className="font-mono text-xs text-muted-foreground tabular-nums">
-              {myRankQuery.isLoading || myStatsQuery.isLoading
-                ? "Loading standing…"
-                : `${rankSummaryLabel} · ${pointsSummaryLabel} · ${quizzesCompletedCount} ${
-                    quizzesCompletedCount === 1 ? "Quiz" : "Quizzes"
-                  }`}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <Link
+            href={`/players/${activeProfile.username}`}
+            className={cn(buttonVariants({ variant: "outline" }), "h-9 gap-1.5 bg-card px-4")}
+          >
+            Public Profile
+            <ExternalLink className="size-3.5" />
+          </Link>
+          <p className="font-mono text-xs text-muted-foreground tabular-nums">
+            {myRankQuery.isLoading || myStatsQuery.isLoading
+              ? "Loading standing…"
+              : `${rankSummaryLabel} · ${pointsSummaryLabel} · ${quizzesCompletedCount} ${
+                  quizzesCompletedCount === 1 ? "Quiz" : "Quizzes"
+                }`}
+          </p>
+        </div>
+      </AmbientHeroSurface>
 
       {/* Tabs: Score History & Account Settings */}
       <Tabs defaultValue="history" className="space-y-4">

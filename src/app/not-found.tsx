@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { ArrowLeft, Compass } from "lucide-react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-16 sm:px-6 sm:py-24">
-      <section
+      <AmbientHeroSurface
         aria-label="Page not found"
-        className="dot-grid-bg flex w-full flex-col items-center gap-6 border border-border bg-card p-8 text-center sm:p-12"
+        className="w-full p-8 text-center sm:p-12"
+        contentClassName="flex flex-col items-center gap-6"
       >
         <div className="inline-flex items-center gap-2 border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase tabular-nums">
           <Compass className="size-3.5 text-primary" aria-hidden="true" />
@@ -40,7 +42,7 @@ export default function NotFound() {
             Browse Quizzes
           </Link>
         </div>
-      </section>
+      </AmbientHeroSurface>
     </div>
   );
 }

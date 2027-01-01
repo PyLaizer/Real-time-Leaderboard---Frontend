@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { AlertCircle, Download, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { reportsApi } from "@/lib/api/reports";
@@ -179,7 +180,7 @@ export function ReportsView() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* 1. Compact Editorial Header */}
-      <section className="dot-grid-bg border border-border bg-card p-6 sm:p-8">
+      <AmbientHeroSurface className="p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-1.5">
             <span className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -203,7 +204,7 @@ export function ReportsView() {
             </span>
           </div>
         </div>
-      </section>
+      </AmbientHeroSurface>
 
       {/* 2. Shared Date-Range & Export Control Bar */}
       {activeTab !== "me" && (
