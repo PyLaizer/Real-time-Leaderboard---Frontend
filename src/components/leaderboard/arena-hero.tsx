@@ -134,7 +134,7 @@ export function ArenaHero({
     <section
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="dot-grid-bg relative overflow-hidden border border-border bg-card p-6 sm:p-8"
+      className="hero-ambient-bg relative overflow-hidden border border-border bg-card p-6 sm:p-8"
     >
       {/* Interactive Cursor-Tracking Cobalt -> Emerald Spotlight */}
       <motion.div
