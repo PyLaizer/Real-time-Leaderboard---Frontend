@@ -292,9 +292,15 @@ export function QuizRunner({
             <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
               Question {currentIndex + 1} of {totalQuestions}
             </span>
-            <span
+            <motion.span
               role="timer"
               aria-live="off"
+              animate={isCriticalTime && !isExpired ? { scale: [1, 1.07, 1] } : { scale: 1 }}
+              transition={
+                isCriticalTime && !isExpired
+                  ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" }
+                  : { duration: 0.15 }
+              }
               className={cn(
                 "inline-flex items-center gap-1.5 font-mono text-lg font-bold tabular-nums",
                 isCriticalTime
@@ -306,7 +312,7 @@ export function QuizRunner({
             >
               <Clock className="size-4" aria-hidden="true" />
               {formatDurationMs(displayRemainingMs)}
-            </span>
+            </motion.span>
           </div>
         </div>
 
@@ -423,22 +429,31 @@ export function QuizRunner({
               const letter = OPTION_LETTERS[optionIdx] ?? String(optionIdx + 1);
 
               return (
-                <button
+                <motion.button
                   key={optionIdx}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
                   tabIndex={isTabbable ? 0 : -1}
                   disabled={isEditingLocked}
+                  whileTap={isEditingLocked ? undefined : { scale: 0.99 }}
                   onClick={() => handleSelectOption(optionIdx)}
                   onKeyDown={(e) => handleRadioKeyDown(e, optionIdx)}
                   className={cn(
-                    "group flex w-full items-center gap-4 border px-4 py-3.5 text-left transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                    "group relative flex w-full items-center gap-4 border px-4 py-3.5 text-left transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                     isSelected
-                      ? "border-primary border-l-2 border-l-primary bg-accent"
+                      ? "border-primary bg-accent"
                       : "border-border bg-card hover:bg-muted/60",
                   )}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={`selected-option-bar-${activeQuestion.id}`}
+                      transition={{ type: "spring", stiffness: 520, damping: 36 }}
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-1 bg-primary"
+                    />
+                  )}
                   <span
                     className={cn(
                       "inline-flex size-8 shrink-0 items-center justify-center border font-mono text-xs font-semibold transition-colors",
@@ -453,9 +468,16 @@ export function QuizRunner({
                     {optionText}
                   </span>
                   {isSelected && (
-                    <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <motion.span
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 540, damping: 24 }}
+                      className="shrink-0"
+                    >
+                      <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
+                    </motion.span>
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </div>
