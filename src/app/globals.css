@@ -285,12 +285,15 @@
 }
 
 @keyframes podium-shimmer-sweep {
-  0%,
-  72% {
+  0% {
     transform: translateX(-140%) skewX(-22deg);
   }
+  22% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+  22.01%,
   100% {
-    transform: translateX(240%) skewX(-22deg);
+    transform: translateX(-140%) skewX(-22deg);
   }
 }
 
@@ -302,20 +305,46 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0.36) 50%,
     transparent 100%
   );
   pointer-events: none;
-  animation: podium-shimmer-sweep 6.5s ease-in-out infinite;
+  transform: translateX(-140%) skewX(-22deg);
+  animation: podium-shimmer-sweep 9s ease-in-out infinite;
 }
 
-.dark .podium-shimmer::after {
+.podium-shimmer-gold::after {
+  animation-delay: 0s;
+}
+
+.podium-shimmer-silver::after {
+  animation-delay: 2.4s;
+}
+
+.podium-shimmer-bronze::after {
+  animation-delay: 4.8s;
+}
+
+.dark .podium-shimmer-gold::after {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(245, 158, 11, 0.16) 50%,
+    rgba(245, 158, 11, 0.18) 50%,
     transparent 100%
   );
+}
+
+.dark .podium-shimmer-silver::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(203, 213, 225, 0.15) 50%,
+    transparent 100%
+  );
+}
+
+.dark .podium-shimmer-bronze::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 119, 6, 0.18) 50%, transparent 100%);
 }
 
 @keyframes brand-ecg-sweep {
