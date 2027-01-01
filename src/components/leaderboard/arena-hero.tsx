@@ -44,6 +44,45 @@ function formatRelativeSeconds(iso: string, nowMs: number): string {
   return `${Math.floor(mins / 60)}h ago`;
 }
 
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = React.useState(value);
+  const prevRef = React.useRef(value);
+
+  React.useEffect(() => {
+    const startValue = prevRef.current;
+    prevRef.current = value;
+    if (startValue === value) {
+      return;
+    }
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      const reducedFrameId = window.requestAnimationFrame(() => setDisplay(value));
+      return () => window.cancelAnimationFrame(reducedFrameId);
+    }
+
+    const duration = 450;
+    const startTime = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(startValue + (value - startValue) * eased));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [value]);
+
+  return <>{display.toLocaleString("en-US")}</>;
+}
+
 export function ArenaHero({
   totalPlayers,
   topicsCount,
@@ -62,8 +101,38 @@ export function ArenaHero({
   }, [liveEvents.length]);
 
   return (
-    <section className="dot-grid-bg border border-border bg-card p-6 sm:p-8">
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+    <section className="dot-grid-bg relative overflow-hidden border border-border bg-card p-6 sm:p-8">
+      {/* Decorative Geometric Arena Backdrop Graphic */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 260 180"
+        fill="none"
+        className="pointer-events-none absolute top-0 right-1/3 hidden h-48 w-64 opacity-[0.14] select-none lg:block dark:opacity-[0.18]"
+      >
+        <rect x="24" y="96" width="28" height="68" className="fill-podium-silver" />
+        <rect x="64" y="56" width="28" height="108" className="fill-podium-gold" />
+        <rect x="104" y="116" width="28" height="48" className="fill-podium-bronze" />
+        <path
+          d="M12 108 L46 72 L78 40 L122 86 L168 32 L214 54"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-primary"
+        />
+        <circle cx="78" cy="40" r="5" className="fill-pulse-live" />
+        <circle cx="168" cy="32" r="5" className="fill-primary" />
+        <text
+          x="176"
+          y="96"
+          className="fill-foreground font-mono text-[14px] font-semibold"
+          opacity="0.7"
+        >
+          {"{ O(1) }"}
+        </text>
+      </svg>
+
+      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
         {/* Left Column (7 cols) */}
         <div className="flex flex-col items-start gap-4 lg:col-span-7">
           <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -104,28 +173,41 @@ export function ArenaHero({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 font-mono text-xs text-muted-foreground tabular-nums">
-            <span>{totalPlayers.toLocaleString("en-US")} Ranked Coders</span>
-            <span aria-hidden="true">·</span>
             <span>
-              {topicsCount} {topicsCount === 1 ? "Topic" : "Topics"}
+              <AnimatedNumber value={totalPlayers} /> Ranked Coders
             </span>
             <span aria-hidden="true">·</span>
-            <span>{isConnected ? "Real-Time Sync Active" : "Syncing Live Feed"}</span>
+            <span>
+              <AnimatedNumber value={topicsCount} /> {topicsCount === 1 ? "Topic" : "Topics"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className={cn(isConnected && "text-pulse-live")}>
+              {isConnected ? "Real-Time Sync Active" : "Syncing Live Feed"}
+            </span>
           </div>
         </div>
 
         {/* Right Column (5 cols): Live Rank Activity Telemetry Card */}
         <div className="lg:col-span-5">
-          <div className="overflow-hidden border border-border bg-background">
+          <div
+            className={cn(
+              "overflow-hidden border bg-background transition-colors duration-300",
+              liveEvents.length > 0 ? "border-pulse-live/50" : "border-border",
+            )}
+          >
             <div className="flex items-center justify-between border-b border-border bg-muted px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "size-2 rounded-full",
-                    isConnected ? "bg-pulse-live" : "bg-warning",
+                <span className="relative flex size-2" aria-hidden="true">
+                  {isConnected && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pulse-live opacity-60" />
                   )}
-                  aria-hidden="true"
-                />
+                  <span
+                    className={cn(
+                      "relative inline-flex size-2 rounded-full",
+                      isConnected ? "bg-pulse-live" : "bg-warning",
+                    )}
+                  />
+                </span>
                 <span className="text-xs font-semibold tracking-[0.08em] text-foreground uppercase">
                   Live Rank Activity
                 </span>
@@ -137,7 +219,13 @@ export function ArenaHero({
 
             {liveEvents.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
-                <Radio className="size-5 text-muted-foreground/60" />
+                <Radio
+                  className={cn(
+                    "size-5",
+                    isConnected ? "animate-pulse text-pulse-live" : "text-muted-foreground/60",
+                  )}
+                  aria-hidden="true"
+                />
                 <p className="text-xs font-medium text-foreground">
                   Listening for live quiz finishes
                 </p>
