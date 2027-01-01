@@ -15,6 +15,7 @@ import { quizzesApi } from "@/lib/api/quizzes";
 import { topicsApi } from "@/lib/api/topics";
 import { formatDurationMs } from "@/lib/format";
 import type { Difficulty } from "@/types/api";
+import { getTopicTheme, TopicEmblem } from "./topic-emblem";
 
 const PAGE_LIMIT = 12;
 const DIFFICULTY_OPTIONS: Array<{ value: Difficulty | "ALL"; label: string }> = [
@@ -256,62 +257,81 @@ export function QuizCatalog() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {quizzes.map((quiz, index) => (
-              <motion.article
-                key={quiz.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.18,
-                  delay: Math.min(index * 0.03, 0.18),
-                  ease: "easeOut",
-                }}
-                className="group flex flex-col justify-between border border-border bg-card p-6 transition-colors duration-100 hover:border-primary"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                      {quiz.topic.name}
-                    </span>
-                    <DifficultyBadge difficulty={quiz.difficulty} />
-                  </div>
+            {quizzes.map((quiz, index) => {
+              const topicTheme = getTopicTheme(quiz.topic.slug);
+              return (
+                <motion.article
+                  key={quiz.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: Math.min(index * 0.04, 0.24),
+                    ease: "easeOut",
+                    y: { type: "spring", stiffness: 420, damping: 28 },
+                  }}
+                  className={cn(
+                    "group flex flex-col justify-between overflow-hidden border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:shadow-md",
+                    topicTheme.hoverBorderClass,
+                  )}
+                >
+                  {/* Flush 3px Topic-Colored Top Accent Strip */}
+                  <div
+                    className={cn("h-[3px] w-full shrink-0", topicTheme.barClass)}
+                    aria-hidden="true"
+                  />
 
-                  <div className="flex flex-col gap-1.5">
-                    <h2 className="font-heading text-xl leading-[26px] font-semibold text-foreground transition-colors group-hover:text-primary">
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <TopicEmblem slug={quiz.topic.slug} />
+                          <span className="truncate font-mono text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                            {quiz.topic.name}
+                          </span>
+                        </div>
+                        <DifficultyBadge difficulty={quiz.difficulty} />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <h2 className="font-heading text-xl leading-[26px] font-semibold text-foreground transition-colors group-hover:text-primary">
+                          <Link
+                            href={`/quizzes/${encodeURIComponent(quiz.slug)}`}
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {quiz.title}
+                          </Link>
+                        </h2>
+                        {quiz.description && (
+                          <p className="line-clamp-2 text-[14px] leading-[20px] text-muted-foreground">
+                            {quiz.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
+                      <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                        {quiz.questionCount} {quiz.questionCount === 1 ? "Q" : "Qs"} ·{" "}
+                        {formatDurationMs(quiz.timeLimitSeconds * 1000)}
+                      </span>
+
                       <Link
                         href={`/quizzes/${encodeURIComponent(quiz.slug)}`}
-                        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {quiz.title}
+                        Start Quiz
+                        <ArrowRight
+                          className="size-4 transition-transform duration-150 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
                       </Link>
-                    </h2>
-                    {quiz.description && (
-                      <p className="line-clamp-2 text-[14px] leading-[20px] text-muted-foreground">
-                        {quiz.description}
-                      </p>
-                    )}
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
-                  <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
-                    {quiz.questionCount} {quiz.questionCount === 1 ? "Q" : "Qs"} ·{" "}
-                    {formatDurationMs(quiz.timeLimitSeconds * 1000)}
-                  </span>
-
-                  <Link
-                    href={`/quizzes/${encodeURIComponent(quiz.slug)}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Start Quiz
-                    <ArrowRight
-                      className="size-4 transition-transform duration-100 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </motion.article>
-            ))}
+                </motion.article>
+              );
+            })}
           </div>
 
           {/* 4. Pagination Footer */}
