@@ -309,6 +309,34 @@
   border-bottom: 2px solid #facc15;
 }
 
+.podium-pennant-silver {
+  background-color: #334155;
+  border-left: 2px solid #e2e8f0;
+  border-right: 2px solid #e2e8f0;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.dark .podium-pennant-silver {
+  background-color: #475569;
+  border-left-color: #cbd5e1;
+  border-right-color: #cbd5e1;
+  border-bottom-color: #cbd5e1;
+}
+
+.podium-pennant-bronze {
+  background-color: #78350f;
+  border-left: 2px solid #fdba74;
+  border-right: 2px solid #fdba74;
+  border-bottom: 2px solid #fdba74;
+}
+
+.dark .podium-pennant-bronze {
+  background-color: #92400e;
+  border-left-color: #fdba74;
+  border-right-color: #fdba74;
+  border-bottom-color: #fdba74;
+}
+
 .dark .podium-pennant {
   border-left-color: #f59e0b;
   border-right-color: #f59e0b;

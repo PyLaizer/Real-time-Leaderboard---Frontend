@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { cn } from "cn";
-import { Crown } from "lucide-react";
+import { Award, Crown, Medal } from "lucide-react";
 import { motion } from "motion/react";
+import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { formatRank, formatScore, getInitials } from "@/lib/format";
 import type { LeaderboardEntryDto } from "@/types/api";
 
@@ -26,6 +27,8 @@ interface PodiumSlotConfig {
   watermarkClass: string;
   avatarSizeClass: string;
   pillBorderClass: string;
+  pennantClass: string;
+  pennantAriaLabel: string;
   delay: number;
 }
 
@@ -37,12 +40,14 @@ const PODIUM_SLOTS: PodiumSlotConfig[] = [
     heightClass: "md:min-h-[192px]",
     paddingClass: "p-6",
     surfaceClass: "podium-silver-surface podium-shimmer podium-shimmer-silver",
-    borderClass: "border-podium-silver border-t-4 border-t-podium-silver",
+    borderClass: "border-podium-silver",
     dividerClass: "border-podium-silver/40",
     tintClass: "bg-podium-silver-tint border-podium-silver",
     watermarkClass: "text-podium-silver opacity-15",
     avatarSizeClass: "size-10 text-base",
     pillBorderClass: "border-podium-silver",
+    pennantClass: "podium-pennant-silver",
+    pennantAriaLabel: "Rank 2 Runner-Up",
     delay: 0.06,
   },
   {
@@ -57,6 +62,8 @@ const PODIUM_SLOTS: PodiumSlotConfig[] = [
     watermarkClass: "text-podium-gold opacity-20",
     avatarSizeClass: "size-12 text-lg",
     pillBorderClass: "border-podium-gold",
+    pennantClass: "podium-pennant",
+    pennantAriaLabel: "Rank 1 Champion",
     delay: 0,
   },
   {
@@ -65,12 +72,14 @@ const PODIUM_SLOTS: PodiumSlotConfig[] = [
     heightClass: "md:min-h-[152px]",
     paddingClass: "p-5",
     surfaceClass: "podium-bronze-surface podium-shimmer podium-shimmer-bronze",
-    borderClass: "border-podium-bronze border-t-4 border-t-podium-bronze",
+    borderClass: "border-podium-bronze",
     dividerClass: "border-podium-bronze/40",
     tintClass: "bg-podium-bronze-tint border-podium-bronze",
     watermarkClass: "text-podium-bronze opacity-15",
     avatarSizeClass: "size-10 text-base",
     pillBorderClass: "border-podium-bronze",
+    pennantClass: "podium-pennant-bronze",
+    pennantAriaLabel: "Rank 3 Third Place",
     delay: 0.12,
   },
 ];
@@ -91,10 +100,7 @@ export function TopPodium({
   }
 
   return (
-    <section
-      aria-label="Top 3 podium"
-      className="dot-grid-bg border border-border bg-muted/40 p-4 sm:p-6 dark:bg-muted/30"
-    >
+    <AmbientHeroSurface aria-label="Top 3 podium" className="p-4 sm:p-6">
       <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-3">
         {PODIUM_SLOTS.map((slot) => {
           const entry = byRank.get(slot.rank);
@@ -145,18 +151,25 @@ export function TopPodium({
                 isCurrentUser && !isFlashing && "ring-2 ring-primary",
               )}
             >
-              {/* Top Championship Pennant for #1 Champion */}
-              {slot.rank === 1 && (
-                <div
-                  className="podium-pennant absolute top-0 right-5 z-20 flex items-center gap-1.5 px-2.5 py-1 text-white"
-                  aria-label="Rank 1 Champion"
-                >
+              {/* Top Podium Pennant for #1, #2, and #3 */}
+              <div
+                className={cn(
+                  "absolute top-0 right-5 z-20 flex items-center gap-1.5 px-2.5 py-1 text-white",
+                  slot.pennantClass,
+                )}
+                aria-label={slot.pennantAriaLabel}
+              >
+                {slot.rank === 1 ? (
                   <Crown className="size-3.5 text-[#FACC15]" aria-hidden="true" />
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {formatRank(entry.rank)}
-                  </span>
-                </div>
-              )}
+                ) : slot.rank === 2 ? (
+                  <Medal className="size-3.5 text-[#E2E8F0]" aria-hidden="true" />
+                ) : (
+                  <Award className="size-3.5 text-[#FDBA74]" aria-hidden="true" />
+                )}
+                <span className="font-mono text-xs font-semibold tabular-nums">
+                  {formatRank(entry.rank)}
+                </span>
+              </div>
 
               {/* Oversized Geometric Rank Watermark */}
               <span
@@ -176,12 +189,7 @@ export function TopPodium({
                   slot.paddingClass,
                 )}
               >
-                <header
-                  className={cn(
-                    "flex items-center justify-between gap-3",
-                    slot.rank === 1 && "pr-16",
-                  )}
-                >
+                <header className="flex items-center justify-between gap-3 pr-16">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cn(
@@ -204,17 +212,6 @@ export function TopPodium({
                       </p>
                     </div>
                   </div>
-
-                  {slot.rank !== 1 && (
-                    <span
-                      className={cn(
-                        "inline-flex shrink-0 items-center border px-2 py-0.5 font-mono text-xs font-medium text-foreground tabular-nums",
-                        slot.tintClass,
-                      )}
-                    >
-                      {formatRank(entry.rank)}
-                    </span>
-                  )}
                 </header>
 
                 <div
@@ -252,6 +249,6 @@ export function TopPodium({
           );
         })}
       </div>
-    </section>
+    </AmbientHeroSurface>
   );
 }
