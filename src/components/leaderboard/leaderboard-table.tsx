@@ -147,6 +147,7 @@ export function LeaderboardTable({
                     Boolean(entry.isCurrentUser) ||
                     (Boolean(currentUserId) && entry.userId === currentUserId);
                   const isFlashing = highlightedUserId === entry.userId;
+                  const isFourthPlace = entry.rank === 4;
                   const movement = rankMovements[entry.userId] ?? 0;
 
                   return (
@@ -160,13 +161,17 @@ export function LeaderboardTable({
                           ? "bg-accent"
                           : isCurrentUser
                             ? "bg-accent/70"
-                            : "hover:bg-muted/60",
+                            : isFourthPlace
+                              ? "bg-podium-bronze-tint/20 hover:bg-podium-bronze-tint/35 dark:bg-podium-bronze-tint/15 dark:hover:bg-podium-bronze-tint/25"
+                              : "hover:bg-muted/60",
                       )}
                     >
                       <td
                         className={cn(
                           "px-6 py-3.5",
-                          isCurrentUser && "border-l-2 border-l-primary",
+                          isCurrentUser
+                            ? "border-l-2 border-l-primary"
+                            : isFourthPlace && "border-l-2 border-l-podium-bronze/55",
                         )}
                       >
                         <div className="flex items-center gap-2">
@@ -221,11 +226,16 @@ export function LeaderboardTable({
                             {getInitials(entry.displayName, entry.username)}
                           </span>
                           <div className="min-w-0">
-                            <div className="truncate text-[15px] font-medium text-foreground transition-colors group-hover:text-primary">
-                              {entry.displayName}
+                            <div className="flex flex-wrap items-center gap-2 truncate text-[15px] font-medium text-foreground transition-colors group-hover:text-primary">
+                              <span className="truncate">{entry.displayName}</span>
                               {isCurrentUser && (
-                                <span className="ml-2 font-mono text-xs font-semibold text-primary">
+                                <span className="font-mono text-xs font-semibold text-primary">
                                   (You)
+                                </span>
+                              )}
+                              {isFourthPlace && (
+                                <span className="border border-podium-bronze/35 bg-podium-bronze-tint/40 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.04em] text-muted-foreground uppercase">
+                                  Next to Podium
                                 </span>
                               )}
                             </div>
