@@ -100,7 +100,7 @@ export function TopPodium({
   }
 
   return (
-    <AmbientHeroSurface aria-label="Top 3 podium" className="p-4 sm:p-6">
+    <AmbientHeroSurface aria-label="Top 3 podium" ambientGradient={false} className="p-4 sm:p-6">
       <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-3">
         {PODIUM_SLOTS.map((slot) => {
           const entry = byRank.get(slot.rank);
