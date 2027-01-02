@@ -8,6 +8,8 @@ interface AmbientHeroSurfaceProps {
   children: React.ReactNode;
   className?: string;
   contentClassName?: string;
+  /** Set to false to keep the dot-grid and mouse-tracking spotlight without the ambient color wash. */
+  ambientGradient?: boolean;
   "aria-label"?: string;
 }
 
@@ -15,6 +17,7 @@ export function AmbientHeroSurface({
   children,
   className,
   contentClassName,
+  ambientGradient = true,
   "aria-label": ariaLabel,
 }: AmbientHeroSurfaceProps) {
   const [isPointerInside, setIsPointerInside] = React.useState(false);
@@ -48,7 +51,8 @@ export function AmbientHeroSurface({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
-        "hero-ambient-bg relative overflow-hidden border border-border bg-card",
+        "relative overflow-hidden border border-border",
+        ambientGradient ? "hero-ambient-bg bg-card" : "dot-grid-bg bg-muted/40 dark:bg-muted/30",
         className,
       )}
     >
