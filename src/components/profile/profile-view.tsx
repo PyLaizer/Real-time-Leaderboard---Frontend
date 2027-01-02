@@ -19,7 +19,6 @@ import {
   Save,
   Shield,
   ShieldAlert,
-  Trophy,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
@@ -30,6 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -314,8 +314,8 @@ export function ProfileView() {
                   <span>Failed to load score history.</span>
                 </div>
               ) : !historyQuery.data || historyQuery.data.items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
-                  <Trophy className="size-8 text-muted-foreground/60" />
+                <div className="flex flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+                  <EditorialIllustration variant="history-empty" />
                   <div className="space-y-1">
                     <p className="font-semibold">No quiz attempts yet</p>
                     <p className="text-sm text-muted-foreground">

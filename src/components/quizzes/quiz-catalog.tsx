@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
-import { AlertCircle, ArrowRight, ChevronLeft, ChevronRight, Code2 } from "lucide-react";
+import { AlertCircle, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { Button } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { quizzesApi } from "@/lib/api/quizzes";
 import { topicsApi } from "@/lib/api/topics";
@@ -232,8 +233,8 @@ export function QuizCatalog() {
           </Button>
         </div>
       ) : quizzes.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 border border-border bg-card px-6 py-16 text-center">
-          <Code2 className="size-8 text-muted-foreground/50" aria-hidden="true" />
+        <div className="flex flex-col items-center justify-center gap-4 border border-border bg-card px-6 py-16 text-center">
+          <EditorialIllustration variant="catalog-empty" />
           <div className="space-y-1">
             <p className="font-heading text-lg font-semibold text-foreground">
               {page > 1 && totalQuizzes > 0

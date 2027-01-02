@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { cn } from "cn";
-import { AlertCircle, RefreshCw, Trophy } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatUtcRangeHeading } from "@/lib/date-range";
 import { formatDateTime, formatDelta, formatRank, formatScore, getInitials } from "@/lib/format";
@@ -130,8 +131,8 @@ export function TopPlayersTable({
           </Button>
         </div>
       ) : entries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-          <Trophy className="size-8 text-muted-foreground" aria-hidden="true" />
+        <div className="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+          <EditorialIllustration variant="reports-empty" />
           <div className="space-y-1">
             <p className="font-heading text-base font-semibold text-foreground">
               No submissions in this UTC window
