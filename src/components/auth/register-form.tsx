@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
+import { RankUpIllustration } from "./rank-up-illustration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,6 +90,8 @@ export function RegisterForm() {
               tie-breaking rewards fast, accurate submissions.
             </p>
           </div>
+
+          <RankUpIllustration variant="register" />
 
           {/* Embedded Rank Up! Toast Preview Card */}
           <div

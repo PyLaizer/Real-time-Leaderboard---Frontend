@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
-import { Shield, ShieldAlert } from "lucide-react";
+import { Shield } from "lucide-react";
 import { motion } from "motion/react";
 import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
 import { buttonVariants } from "@/components/ui/button";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { quizzesApi } from "@/lib/api/quizzes";
 import { topicsApi } from "@/lib/api/topics";
@@ -74,9 +75,7 @@ export function AdminStudioView() {
           aria-label="Access Restricted"
           className="flex w-full flex-col items-center gap-4 border border-border bg-card p-8 text-center"
         >
-          <div className="flex size-12 items-center justify-center border border-destructive/40 bg-destructive/10">
-            <ShieldAlert className="size-6 text-destructive" aria-hidden="true" />
-          </div>
+          <EditorialIllustration variant="restricted" />
           <span className="font-mono text-xs font-semibold tracking-widest text-destructive uppercase">
             403 · Access Restricted
           </span>

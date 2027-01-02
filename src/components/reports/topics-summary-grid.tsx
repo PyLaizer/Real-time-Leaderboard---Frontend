@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { getTopicTheme, TopicEmblem } from "@/components/quizzes/topic-emblem";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatUtcRangeHeading } from "@/lib/date-range";
 import { formatDelta, formatScore, getInitials } from "@/lib/format";
@@ -110,8 +111,8 @@ export function TopicsSummaryGrid({
           </Button>
         </div>
       ) : topics.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 border border-border bg-card px-6 py-16 text-center">
-          <BarChart3 className="size-8 text-muted-foreground" aria-hidden="true" />
+        <div className="flex flex-col items-center justify-center gap-4 border border-border bg-card px-6 py-16 text-center">
+          <EditorialIllustration variant="reports-empty" />
           <div className="space-y-1">
             <p className="font-heading text-base font-semibold text-foreground">
               No topic activity in this window

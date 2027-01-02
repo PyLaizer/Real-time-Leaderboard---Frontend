@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { cn } from "cn";
-import { ChevronLeft, ChevronRight, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EditorialIllustration } from "@/components/ui/editorial-illustration";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDelta, formatRank, formatScore, getInitials } from "@/lib/format";
 import type { LeaderboardEntryDto } from "@/types/api";
@@ -85,8 +86,8 @@ export function LeaderboardTable({
           </Button>
         </div>
       ) : entries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-          <Trophy className="size-8 text-muted-foreground/50" aria-hidden="true" />
+        <div className="flex flex-col items-center justify-center gap-4 px-6 py-14 text-center">
+          <EditorialIllustration variant="podium-empty" />
           <div className="space-y-1">
             <p className="font-heading text-base font-semibold text-foreground">
               {page > 1 && totalPlayers > 0
