@@ -9,7 +9,6 @@ import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AmbientHeroSurface } from "@/components/ui/ambient-hero-surface";
-import { RankUpIllustration } from "./rank-up-illustration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,8 +87,6 @@ export function LoginForm() {
               alerts.
             </p>
           </div>
-
-          <RankUpIllustration variant="login" />
 
           {/* Embedded Live Arena Snapshot Mini-Card */}
           <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4">
